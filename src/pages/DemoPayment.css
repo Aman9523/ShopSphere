@@ -1,0 +1,127 @@
+
+.demo-payment-page {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #f8fafc;
+}
+
+.demo-payment-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.demo-payment-card h1 {
+  text-align: center;
+  font-size: 27px;
+  margin-bottom: 15px;
+  color: #111827;
+}
+
+.demo-payment-notice {
+  padding: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.demo-payment-details {
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  overflow-wrap: anywhere;
+}
+
+.demo-payment-details p {
+  margin: 10px 0;
+  color: #4b5563;
+}
+
+.demo-payment-details h2 {
+  font-size: 32px;
+  color: #111827;
+  margin: 20px 0;
+}
+
+.demo-payment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-payment-actions button,
+.demo-cancel-btn,
+.demo-payment-page > button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.demo-success-btn {
+  background: #16a34a;
+  color: white;
+}
+
+.demo-success-btn:hover {
+  background: #15803d;
+}
+
+.demo-failure-btn {
+  background: #dc2626;
+  color: white;
+}
+
+.demo-failure-btn:hover {
+  background: #b91c1c;
+}
+
+.demo-cancel-btn {
+  margin-top: 12px;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.demo-cancel-btn:hover {
+  background: #d1d5db;
+}
+
+.demo-payment-actions button:disabled,
+.demo-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.demo-payment-error {
+  color: #dc2626;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .demo-payment-card {
+    padding: 22px 17px;
+  }
+
+  .demo-payment-card h1 {
+    font-size: 22px;
+  }
+
+  .demo-payment-details h2 {
+    font-size: 27px;
+  }
+}

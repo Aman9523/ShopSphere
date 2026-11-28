@@ -1,0 +1,271 @@
+
+.manage-products {
+  width: 100%;
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 20px;
+  min-height: 60vh;
+  box-sizing: border-box;
+}
+
+/* Page Heading */
+.manage-products > h1 {
+  font-size: 32px;
+  line-height: 1.3;
+  color: #1f2937;
+  margin: 0 0 12px;
+}
+
+.manage-products > p {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 30px;
+}
+
+/* Product Grid */
+.manage-products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.manage-product-card {
+  min-width: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.manage-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+}
+
+.manage-product-card img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.manage-product-info {
+  padding: 20px;
+}
+
+.manage-product-info h3 {
+  color: #1f2937;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+
+.manage-product-info p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+.manage-product-info h4 {
+  color: #2563eb;
+  font-size: 18px;
+  margin: 12px 0;
+}
+
+/* Edit and Delete Buttons */
+.manage-product-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.manage-product-buttons button,
+.edit-buttons button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.manage-product-buttons button {
+  flex: 1;
+}
+
+.edit-btn,
+.edit-buttons button:first-child {
+  background: #2563eb;
+}
+
+.edit-btn:hover,
+.edit-buttons button:first-child:hover {
+  background: #1d4ed8;
+}
+
+.delete-btn {
+  background: #dc2626;
+}
+
+.delete-btn:hover {
+  background: #b91c1c;
+}
+
+/* Edit Product Form */
+.edit-product-form {
+  width: 100%;
+  max-width: 600px;
+  padding: 25px;
+  margin: 30px 0;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-product-form h2 {
+  margin: 0 0 10px;
+  color: #1f2937;
+}
+
+.edit-product-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.edit-product-form input,
+.edit-product-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.edit-product-form input:focus,
+.edit-product-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.edit-product-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.edit-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.edit-buttons .cancel-btn {
+  background: #666;
+}
+
+.edit-buttons .cancel-btn:hover {
+  background: #4b5563;
+}
+
+/* Error and Loading */
+.manage-error {
+  color: #dc2626;
+  margin: 15px 0;
+  line-height: 1.6;
+}
+
+.manage-loading {
+  text-align: center;
+  margin-top: 50px;
+  color: #1f2937;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .manage-products {
+    padding: 18px;
+  }
+
+  .manage-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .manage-products {
+    margin: 25px auto;
+    padding: 15px;
+  }
+
+  .manage-products > h1 {
+    font-size: 26px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .manage-products > p {
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+
+  .manage-products-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .manage-product-card img {
+    height: 200px;
+  }
+
+  .manage-product-info {
+    padding: 16px;
+  }
+
+  .edit-product-form {
+    padding: 18px;
+  }
+
+  .manage-product-buttons button {
+    padding: 10px 12px;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 380px) {
+  .manage-products {
+    padding: 12px;
+  }
+
+  .manage-products > h1 {
+    font-size: 23px;
+  }
+
+  .manage-product-info h3 {
+    font-size: 16px;
+  }
+
+  .edit-product-form {
+    padding: 14px;
+  }
+}
