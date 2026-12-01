@@ -1,4 +1,4 @@
-
+import dns from "node:dns";
 import express from "express";
 import helmet from "helmet";
 import dotenv from "dotenv";
@@ -58,6 +58,7 @@ const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
     await connectDB();
 
     app.listen(PORT, () => {
