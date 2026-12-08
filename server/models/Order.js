@@ -113,10 +113,10 @@ const orderSchema = new mongoose.Schema(
         },
 
         paymentMethod: {
-    type: String,
-    enum: ["Cash on Delivery", "Demo Online Payment"],
-    default: "Cash on Delivery",
-},
+            type: String,
+            enum: ["Cash on Delivery", "Demo Online Payment"],
+            default: "Cash on Delivery",
+        },
 
         paymentStatus: {
             type: String,
@@ -135,9 +135,95 @@ const orderSchema = new mongoose.Schema(
             ],
             default: "Pending",
         },
-        stockRestored:{
-            type:Boolean,
-            default:false,
+
+        cancellationDetails: {
+            cancelledBy: {
+                type: String,
+                enum: ["Customer", "Admin"],
+                default: null,
+            },
+
+            reason: {
+                type: String,
+                trim: true,
+                maxlength: 500,
+                default: "",
+            },
+
+            cancelledAt: {
+                type: Date,
+                default: null,
+            },
+        },
+        returnDetails: {
+            status: {
+                type: String,
+                enum: [
+                    "Not Requested",
+                    "Requested",
+                    "Approved",
+                    "Rejected",
+                    "Refunded",
+                ],
+                default: "Not Requested",
+            },
+
+            reason: {
+                type: String,
+                trim: true,
+                maxlength: 500,
+                default: "",
+            },
+            adminNote: {
+                type: String,
+                trim: true,
+                maxlength: 500,
+                default: "",
+            },
+            requestedAt: {
+                type: Date,
+                default: null,
+            },
+
+            processedAt: {
+                type: Date,
+                default: null,
+            },
+
+            refundedAt: {
+                type: Date,
+                default: null,
+            },
+
+            refundAmount: {
+                type: Number,
+                default: 0,
+                min: 0,
+            },
+        },
+        processingAt: {
+            type: Date,
+            default: null,
+        },
+
+        shippedAt: {
+            type: Date,
+            default: null,
+        },
+
+        deliveredAt: {
+            type: Date,
+            default: null,
+        },
+
+        expectedDeliveryDate: {
+            type: Date,
+            default: null,
+        },
+
+        stockRestored: {
+            type: Boolean,
+            default: false,
         },
         totalPrice: {
             type: Number,

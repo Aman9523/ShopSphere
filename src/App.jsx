@@ -19,6 +19,8 @@ import Register from "./pages/Register";
 import Account from "./pages/Account";
 import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
+import AdminReturns from "./pages/AdminReturns";
+import CustomerNotifications from "./pages/CustomerNotifications";
 
 // Admin Pages
 import AdminDashboard from "./pages/AdminDashboard";
@@ -26,7 +28,9 @@ import AddProduct from "./pages/AddProduct";
 import ManageProducts from "./pages/ManageProducts";
 import AdminOrders from "./pages/AdminOrders";
 import DemoPayment from "./pages/DemoPayment";
-
+import AdminNotifications from "./pages/AdminNotifications";
+import AdminCustomers from "./pages/AdminCustomers";
+import AdminCustomerDetails from "./pages/AdminCustomerDetails";
 
 // Home Page
 function Home() {
@@ -62,6 +66,10 @@ function App() {
             path="/demo-payment/:orderId"
             element={<DemoPayment />}
           />
+          <Route
+            path="/notifications"
+            element={<CustomerNotifications />}
+          />
         </Route>
         {/* Protected Admin Routes */}
         <Route element={<AdminRoute />}>
@@ -69,6 +77,17 @@ function App() {
           <Route path="/admin/add-product" element={<AddProduct />} />
           <Route path="/admin/products" element={<ManageProducts />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/customers" element={<AdminCustomers />} />
+          <Route path="/admin/returns" element={<AdminReturns />} />
+          <Route
+            path="/admin/notifications"
+            element={<AdminNotifications />}
+          />
+          <Route
+            path="/admin/customers/:id"
+            element={<AdminCustomerDetails />}
+          />
+
         </Route>
       </Routes>
     </>

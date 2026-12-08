@@ -1,19 +1,78 @@
 
+/* ================================
+   ADMIN ORDERS PAGE
+================================ */
+
 .admin-orders-page {
-  max-width: 1200px;
-  margin: 40px auto;
-  padding: 20px;
+  max-width: 1250px;
+  margin: 55px auto;
+  padding: 0 25px 60px;
+  color: #1e293b;
+  min-height: 70vh;
 }
 
-.admin-orders-page h1 {
-  color: #1f2937;
-  margin-bottom: 8px;
+/* ================================
+   PAGE HEADING
+================================ */
+
+.admin-orders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 35px;
 }
 
-.admin-orders-subtitle {
-  color: #6b7280;
-  margin-bottom: 30px;
+.admin-orders-label {
+  display: inline-block;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
 }
+
+.admin-orders-heading h1 {
+  font-size: 34px;
+  font-weight: 750;
+  color: #111827;
+  margin: 0 0 9px;
+}
+
+.admin-orders-heading p {
+  color: #64748b;
+  font-size: 15px;
+  margin: 0;
+}
+
+.orders-count-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  padding: 17px 23px;
+  border-radius: 14px;
+  color: #2563eb;
+  min-width: 155px;
+}
+
+.orders-count-card strong {
+  display: block;
+  font-size: 25px;
+  color: #1e40af;
+}
+
+.orders-count-card span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* ================================
+   ORDERS LIST
+================================ */
 
 .admin-orders-list {
   display: flex;
@@ -22,46 +81,87 @@
 }
 
 .admin-order-card {
-  background: white;
-  border-radius: 12px;
-  padding: 25px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.045);
+  transition: box-shadow 0.25s ease,
+              border-color 0.25s ease;
 }
+
+.admin-order-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+/* ================================
+   ORDER HEADER
+================================ */
 
 .admin-order-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 18px;
+  padding-bottom: 23px;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.admin-order-header h3 {
-  margin-bottom: 7px;
+.order-small-label {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
 }
 
-.admin-order-header p {
-  color: #777;
-  font-size: 14px;
+.order-heading-info h3 {
+  font-size: 21px;
+  font-weight: 750;
+  color: #111827;
+  margin: 0 0 8px;
 }
+
+.order-heading-info p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ================================
+   ORDER STATUS
+================================ */
 
 .admin-order-status {
-  padding: 7px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  background: #fef3c7;
-  color: #92400e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.admin-order-status.pending {
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .admin-order-status.processing {
-  background: #dbeafe;
+  background: #eff6ff;
   color: #1d4ed8;
 }
 
 .admin-order-status.shipped {
-  background: #ede9fe;
+  background: #f5f3ff;
   color: #6d28d9;
 }
 
@@ -75,161 +175,486 @@
   color: #b91c1c;
 }
 
-.admin-customer-info {
-  padding: 20px 0;
-  border-bottom: 1px solid #eee;
+/* ================================
+   CUSTOMER AND PRODUCT CONTENT
+================================ */
+
+.admin-order-content {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 35px;
+  padding: 27px 0;
 }
 
-.admin-customer-info h4,
-.admin-order-items h4 {
-  margin-bottom: 12px;
+.admin-customer-info,
+.admin-order-items {
+  min-width: 0;
 }
 
-.admin-customer-info p {
-  margin: 8px 0;
-  color: #555;
-  line-height: 1.5;
-  word-break: break-word;
+.order-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #2563eb;
 }
+
+.order-section-title h4 {
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* ================================
+   CUSTOMER DETAILS
+================================ */
+
+.customer-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 19px;
+  color: #64748b;
+}
+
+.customer-detail-row > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #94a3b8;
+}
+
+.customer-detail-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.customer-detail-row span {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.customer-detail-row strong {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ================================
+   ORDERED PRODUCTS
+================================ */
 
 .admin-order-product {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 15px 0;
-  border-bottom: 1px solid #f1f1f1;
+  gap: 15px;
+  padding: 13px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
 }
 
-.admin-order-product img {
-  width: 85px;
-  height: 85px;
+.order-product-image {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.order-product-image img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border: 1px solid #eee;
-  border-radius: 8px;
 }
 
-.admin-order-product h5 {
-  margin-bottom: 7px;
+.order-product-info {
+  flex: 1;
+  min-width: 0;
 }
 
-.admin-order-product p {
-  margin: 5px 0;
-  color: #666;
+.order-product-info h5 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
 }
+
+.order-product-info p {
+  color: #64748b;
+  font-size: 12px;
+  margin: 0;
+}
+
+.order-product-price {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ================================
+   PAYMENT AND TOTAL
+================================ */
 
 .admin-order-bottom {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 20px;
   padding: 20px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.admin-order-payment,
+.admin-order-payment {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+
+.admin-order-payment > svg {
+  color: #2563eb;
+}
+
+.admin-order-payment div,
 .admin-order-total {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
-.admin-order-bottom p {
-  color: #777;
+.admin-order-payment span,
+.admin-order-total span {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-order-payment div strong {
   font-size: 13px;
+  color: #334155;
 }
 
-.admin-order-bottom strong {
-  color: #222;
+.payment-status {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d !important;
+  font-size: 11px !important;
+  font-weight: 700;
 }
 
-.admin-order-payment span {
-  color: #666;
-  font-size: 14px;
+.admin-order-total {
+  text-align: right;
 }
+
+.admin-order-total strong {
+  font-size: 23px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+/* ================================
+   ORDER ACTIONS
+================================ */
 
 .admin-order-actions {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  flex-wrap: wrap;
   gap: 20px;
-  border-top: 1px solid #eee;
-  padding-top: 20px;
+  padding-top: 22px;
 }
 
 .status-control {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
+  width: 240px;
 }
 
 .status-control label {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.status-control label svg {
+  color: #2563eb;
 }
 
 .status-control select {
-  padding: 10px 14px;
-  border: 1px solid #ddd;
-  border-radius: 7px;
-  background: white;
-  font-size: 14px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
   cursor: pointer;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.status-control select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .admin-delete-order-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
-  background: #dc2626;
-  color: white;
-  border: none;
-  border-radius: 7px;
+  padding: 11px 17px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.2s ease;
 }
 
 .admin-delete-order-btn:hover {
-  background: #b91c1c;
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
 }
 
-.admin-no-orders {
+/* ================================
+   EMPTY, LOADING AND ERROR STATES
+================================ */
+
+.admin-no-orders,
+.admin-orders-message {
   text-align: center;
-  background: white;
-  padding: 60px 20px;
-  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 65px 20px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
 }
 
-.admin-no-orders svg {
+.empty-orders-icon {
+  width: 75px;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.admin-no-orders h2,
+.admin-orders-message h2 {
+  color: #1e293b;
+  font-size: 22px;
+  margin: 0 0 10px;
+}
+
+.admin-no-orders p,
+.admin-orders-message p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.admin-orders-message > svg {
   color: #2563eb;
   margin-bottom: 15px;
 }
 
-.admin-no-orders p {
-  color: #777;
-  margin-top: 10px;
+.admin-orders-message button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .admin-orders-error {
-  color: #dc2626;
+  color: #dc2626 !important;
 }
 
+/* ================================
+   TABLET RESPONSIVENESS
+================================ */
+
+@media (max-width: 850px) {
+  .admin-order-content {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .admin-order-items {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 23px;
+  }
+}
+
+/* ================================
+   MOBILE RESPONSIVENESS
+================================ */
+
 @media (max-width: 600px) {
+  .admin-orders-page {
+    margin: 30px auto;
+    padding: 0 14px 40px;
+  }
+
+  .admin-orders-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 25px;
+  }
+
+  .admin-orders-heading h1 {
+    font-size: 27px;
+  }
+
+  .orders-count-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
   .admin-order-card {
-    padding: 15px;
+    padding: 18px;
+    border-radius: 14px;
   }
 
   .admin-order-header {
-    flex-direction: column;
     align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
   }
 
-  .admin-order-actions {
-    align-items: stretch;
+  .admin-order-content {
+    padding: 22px 0;
+  }
+
+  .admin-order-product {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .order-product-image {
+    width: 58px;
+    height: 58px;
+  }
+
+  .order-product-info h5 {
+    font-size: 12px;
+  }
+
+  .order-product-price {
+    font-size: 12px;
+  }
+
+  .admin-order-bottom {
+    align-items: flex-start;
     flex-direction: column;
+  }
+
+  .admin-order-total {
+    text-align: left;
+    width: 100%;
+    padding-top: 15px;
+    border-top: 1px dashed #e2e8f0;
+  }
+
+.admin-order-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .status-control {
+    width: 100%;
   }
 
   .admin-delete-order-btn {
-    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+
+/* Payment Status Control */
+
+.payment-control label {
+  color: #7c3aed;
+}
+
+.payment-control select {
+  border-color: #ddd6fe;
+}
+
+.payment-control select:focus {
+  border-color: #7c3aed;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.highlighted-order {
+  border: 2px solid #7c3aed !important;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+  animation: orderHighlight 1.5s ease-in-out;
+  scroll-margin-top: 100px;
+}
+
+@keyframes orderHighlight {
+  0% {
+    background-color: rgba(124, 58, 237, 0.12);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+
+/* Highlight the order opened from a notification */
+.highlighted-order {
+  border: 2px solid #7c3aed !important;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+  animation: orderHighlight 1.5s ease-in-out;
+  scroll-margin-top: 100px;
+}
+
+@keyframes orderHighlight {
+  0% {
+    background-color: rgba(124, 58, 237, 0.12);
+  }
+
+  100% {
+    background-color: transparent;
   }
 }

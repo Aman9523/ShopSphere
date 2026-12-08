@@ -2,7 +2,8 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-
+import logActivity from "../utils/activityLogger.js";
+import createAdminNotification from "../utils/notificationLogger.js";
 // Generate JWT
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -10,7 +11,7 @@ const generateToken = (id) => {
   });
 };
 
-// REGISTER
+// REGISTER 
 export const registerUser = async (req, res) => {
   try {
     const name =
@@ -49,6 +50,23 @@ export const registerUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
+    });
+
+    // Notify admins about new customer registration
+    await createAdminNotification({
+      title: "New Customer Registration",
+      message: `${user.name} registered a new account.`,
+      type: "USER_REGISTERED",
+    });
+
+    // Record new customer registration
+    await logActivity({
+      action: "USER_REGISTERED",
+      message: `${user.name} registered a new account`,
+      relatedUser: user._id,
+      metadata: {
+        email: user.email,
+      },
     });
 
     res.status(201).json({
@@ -104,6 +122,13 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    // Check whether the account is active
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated. Please contact the administrator.",
+      });
+    }
     res.json({
       message: "Login successful",
       token: generateToken(user._id),
@@ -113,6 +138,7 @@ export const loginUser = async (req, res) => {
         email: user.email,
         role: user.role,
       },
+
     });
   } catch (error) {
     console.error("Login error:", error);

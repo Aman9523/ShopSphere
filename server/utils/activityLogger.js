@@ -1,0 +1,25 @@
+
+import Activity from "../models/Activity.js";
+
+const logActivity = async ({
+  action,
+  message,
+  relatedUser = null,
+  relatedOrder = null,
+  metadata = {},
+}) => {
+  try {
+    await Activity.create({
+      action,
+      message,
+      relatedUser,
+      relatedOrder,
+      metadata,
+    });
+  } catch (error) {
+    // Activity logging should not interrupt the main operation.
+    console.error("Activity logging error:", error.message);
+  }
+};
+
+export default logActivity;

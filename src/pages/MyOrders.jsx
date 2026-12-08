@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import API from "../services/api";
-import { Package, ShoppingBag } from "lucide-react";
+import { Package, ShoppingBag, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./MyOrders.css";
 
@@ -9,6 +9,8 @@ function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancellingOrderId, setCancellingOrderId] = useState(null);
+  const [returnRequestingOrderId, setReturnRequestingOrderId] = useState(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -27,6 +29,112 @@ function MyOrders() {
 
     fetchOrders();
   }, []);
+
+  const handleCancelOrder = async (order) => {
+    const reason = window.prompt(
+      "Please enter the reason for cancelling this order:"
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      alert("Cancellation reason is required.");
+      return;
+    }
+
+    if (reason.trim().length > 500) {
+      alert("Cancellation reason cannot exceed 500 characters.");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to cancel this order?")) {
+      return;
+    }
+
+    try {
+      setCancellingOrderId(order._id);
+
+      await API.put(`/orders/${order._id}/cancel`, {
+        reason: reason.trim(),
+      });
+
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item._id === order._id
+            ? {
+              ...item,
+              orderStatus: "Cancelled",
+              cancellationDetails: {
+                cancelledBy: "Customer",
+                reason: reason.trim(),
+                cancelledAt: new Date(),
+              },
+            }
+            : item
+        )
+      );
+
+      alert("Order cancelled successfully.");
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        "Unable to cancel order."
+      );
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
+
+  const handleReturnRequest = async (order) => {
+    const reason = window.prompt(
+      "Please enter the reason for returning this order:"
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      alert("Return reason is required.");
+      return;
+    }
+
+    if (reason.trim().length > 500) {
+      alert("Return reason cannot exceed 500 characters.");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to submit this return request?")) {
+      return;
+    }
+
+    try {
+      setReturnRequestingOrderId(order._id);
+
+      const response = await API.post(
+        `/orders/${order._id}/return`,
+        { reason: reason.trim() }
+      );
+
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item._id === order._id
+            ? {
+              ...item,
+              returnDetails: response.data.order.returnDetails,
+            }
+            : item
+        )
+      );
+
+      alert("Return request submitted successfully.");
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+        "Unable to submit return request."
+      );
+    } finally {
+      setReturnRequestingOrderId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -132,6 +240,113 @@ function MyOrders() {
                   </strong>
                 </div>
               </div>
+              {/* Return Request Section */}
+              {(() => {
+                const returnDetails = order.returnDetails;
+                const returnStatus = returnDetails?.status || "Not Requested";
+
+                const deliveredAt = order.deliveredAt
+                  ? new Date(order.deliveredAt)
+                  : null;
+
+                const returnDeadline = deliveredAt
+                  ? deliveredAt.getTime() + 7 * 24 * 60 * 60 * 1000
+                  : null;
+
+                const isEligible =
+                  order.orderStatus === "Delivered" &&
+                  deliveredAt &&
+                  Date.now() <= returnDeadline &&
+                  returnStatus === "Not Requested";
+
+                return (
+                  <div className="return-request-section">
+                    {returnStatus !== "Not Requested" && (
+                      <div className="return-status-info">
+                        <strong>Return Status:</strong>{" "}
+                        <span className={`return-status ${returnStatus.toLowerCase()}`}>
+                          {returnStatus}
+                        </span>
+
+                        {returnDetails.reason && (
+                          <p>
+                            <strong>Reason:</strong> {returnDetails.reason}
+                          </p>
+                        )}
+
+                        {order.returnDetails?.adminNote && (
+                          <p>
+                            <strong>Admin Note:</strong>{" "}
+                            {order.returnDetails.adminNote}
+                          </p>
+                        )}
+
+                        {order.returnDetails?.status === "Refunded" && (
+                          <div className="customer-refund-details">
+                            <p>
+                              <strong>Refund Amount:</strong>{" "}
+                              ₹{Number(
+                                order.returnDetails.refundAmount || 0
+                              ).toLocaleString("en-IN")}
+                            </p>
+
+                            <p>
+                              <strong>Refund Recorded:</strong>{" "}
+                              {order.returnDetails.refundedAt
+                                ? new Date(
+                                  order.returnDetails.refundedAt
+                                ).toLocaleDateString("en-IN")
+                                : "N/A"}
+                            </p>
+
+                            <p>
+                              This is a demo refund record. No actual money transfer was made.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {isEligible && (
+                      <button
+                        className="request-return-btn"
+                        onClick={() => handleReturnRequest(order)}
+                        disabled={returnRequestingOrderId === order._id}
+                      >
+                        {returnRequestingOrderId === order._id
+                          ? "Submitting..."
+                          : "Request Return"}
+                      </button>
+                    )}
+
+                    {order.orderStatus === "Delivered" &&
+                      returnStatus === "Not Requested" &&
+                      deliveredAt &&
+                      Date.now() > returnDeadline && (
+                        <p className="return-window-expired">
+                          Return window has expired.
+                        </p>
+                      )}
+                  </div>
+
+
+                );
+              })()}
+
+              {["Pending", "Processing"].includes(order.orderStatus) && (
+                <div className="order-actions">
+                  <button
+                    className="cancel-order-btn"
+                    onClick={() => handleCancelOrder(order)}
+                    disabled={cancellingOrderId === order._id}
+                  >
+                    <XCircle size={17} />
+                    {cancellingOrderId === order._id
+                      ? "Cancelling..."
+                      : "Cancel Order"}
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

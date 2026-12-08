@@ -311,3 +311,111 @@
     padding: 6px 11px;
   }
 }
+
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.cancel-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cancel-order-btn:hover {
+  background: #b91c1c;
+}
+
+.cancel-order-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Return Request Section */
+.return-request-section {
+    margin-top: 18px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.return-request-section p {
+    margin: 6px 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+.return-request-btn {
+    margin-top: 10px;
+    padding: 10px 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.return-request-btn:hover {
+    background: #1d4ed8;
+}
+
+.return-request-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.return-status {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.return-expired {
+    color: #dc2626 !important;
+    font-weight: 600;
+}
+
+/* Customer Refund Details */
+.customer-refund-details {
+    margin-top: 14px;
+    padding: 15px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+}
+
+.customer-refund-details p {
+    margin: 7px 0;
+    color: #166534;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.customer-refund-details strong {
+    color: #14532d;
+}
+
+.customer-refund-details p:last-child {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748b;
+}

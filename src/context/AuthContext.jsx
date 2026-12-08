@@ -7,6 +7,10 @@ import React, {
 } from "react";
 
 import API from "../services/api";
+import {
+  connectSocket,
+  disconnectSocket,
+} from "../services/socket";
 
 const AuthContext = createContext();
 
@@ -39,6 +43,19 @@ export function AuthProvider({ children }) {
     fetchUser();
   }, []);
 
+  // Connect Socket.IO for all authenticated users
+  useEffect(() => {
+    if (user) {
+      const token = localStorage.getItem("shopsphere-token");
+      connectSocket(token);
+    } else {
+      disconnectSocket();
+    }
+
+    return () => {
+      disconnectSocket();
+    };
+  }, [user]);
   // Login
   const login = async (token) => {
     localStorage.setItem("shopsphere-token", token);
@@ -48,6 +65,7 @@ export function AuthProvider({ children }) {
 
   // Logout
   const logout = () => {
+    disconnectSocket();
     localStorage.removeItem("shopsphere-token");
     setUser(null);
   };

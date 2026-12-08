@@ -7,6 +7,9 @@ import {
     createProduct,
     updateProduct,
     deleteProduct,
+   getLowStockProducts,
+   getProductPerformance,
+   getInventoryAnalytics
 } from "../controllers/productController.js";
 
 import {
@@ -18,6 +21,29 @@ const router = express.Router();
 
 // Public routes
 router.get("/", getProducts);
+// Admin-only low-stock products route
+router.get(
+    "/admin/low-stock",
+    protect,
+    adminOnly,
+    getLowStockProducts
+);
+
+// Admin-only product performance analytics
+router.get(
+    "/admin/performance",
+    protect,
+    adminOnly,
+    getProductPerformance
+);
+
+router.get(
+    "/admin/inventory-analytics",
+    protect,
+    adminOnly,
+    getInventoryAnalytics
+);
+
 router.get("/:id", getProductById);
 
 // Admin-only routes

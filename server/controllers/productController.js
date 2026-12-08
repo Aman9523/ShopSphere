@@ -1,6 +1,6 @@
 
 import Product from "../models/Product.js";
-
+import Order from "../models/Order.js";
 // @desc Get all products with search, filtering and sorting
 // @route GET /api/products
 // @access Public
@@ -372,6 +372,364 @@ export const deleteProduct = async (req, res) => {
             message: status === 400
                 ? "Invalid product ID"
                 : "Unable to delete product. Please try again.",
+        });
+    }
+};
+
+
+// @desc Get low-stock products
+// @route GET /api/products/admin/low-stock
+// @access Admin
+export const getLowStockProducts = async (req, res) => {
+    try {
+        const products = await Product.find({
+            stock: { $lte: 5 },
+        })
+            .select("name image stock category")
+            .sort({ stock: 1, name: 1 });
+
+        return res.status(200).json({
+            success: true,
+            count: products.length,
+            products,
+        });
+    } catch (error) {
+        console.error("Get low-stock products error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch low-stock products.",
+        });
+    }
+};
+
+
+// @desc Get product performance analytics
+// @route GET /api/products/admin/performance
+// @access Admin
+
+export const getProductPerformance = async (req, res) => {
+    try {
+        // Only include paid, non-cancelled orders
+        const productPerformance = await Order.aggregate([
+            {
+                $match: {
+                    paymentStatus: "Paid",
+                    orderStatus: { $ne: "Cancelled" },
+                },
+            },
+            {
+                $unwind: "$orderItems",
+            },
+            {
+                $group: {
+                    _id: "$orderItems.product",
+                    productName: {
+                        $first: "$orderItems.name",
+                    },
+                    totalUnitsSold: {
+                        $sum: "$orderItems.quantity",
+                    },
+                    totalRevenue: {
+                        $sum: {
+                            $multiply: [
+                                "$orderItems.price",
+                                "$orderItems.quantity",
+                            ],
+                        },
+                    },
+                    totalOrders: {
+                        $sum: 1,
+                    },
+                },
+            },
+            {
+                $sort: {
+                    totalRevenue: -1,
+                },
+            },
+        ]);
+
+        // Best-performing products by revenue
+        const bestPerformingProducts = productPerformance.slice(0, 5);
+
+        // Least-performing products among products with sales
+        const leastPerformingProducts = [...productPerformance]
+            .sort((a, b) => a.totalRevenue - b.totalRevenue)
+            .slice(0, 5);
+
+        // Total revenue from all product sales
+        const totalProductRevenue = productPerformance.reduce(
+            (total, product) => total + product.totalRevenue,
+            0
+        );
+
+        // Total units sold
+        const totalUnitsSold = productPerformance.reduce(
+            (total, product) => total + product.totalUnitsSold,
+            0
+        );
+
+        // Category revenue comparison
+        const categoryPerformance = await Order.aggregate([
+            {
+                $match: {
+                    paymentStatus: "Paid",
+                    orderStatus: { $ne: "Cancelled" },
+                },
+            },
+            {
+                $unwind: "$orderItems",
+            },
+            {
+                $lookup: {
+                    from: "products",
+                    localField: "orderItems.product",
+                    foreignField: "_id",
+                    as: "productDetails",
+                },
+            },
+            {
+                $unwind: {
+                    path: "$productDetails",
+                    preserveNullAndEmptyArrays: true,
+                },
+            },
+            {
+                $group: {
+                    _id: {
+                        $ifNull: [
+                            "$productDetails.category",
+                            "Deleted / Unknown Category",
+                        ],
+                    },
+                    totalRevenue: {
+                        $sum: {
+                            $multiply: [
+                                "$orderItems.price",
+                                "$orderItems.quantity",
+                            ],
+                        },
+                    },
+                    totalUnitsSold: {
+                        $sum: "$orderItems.quantity",
+                    },
+                },
+            },
+            {
+                $sort: {
+                    totalRevenue: -1,
+                },
+            },
+        ]);
+
+        // Monthly product sales trends for the last 12 months
+        const now = new Date();
+
+        const startDate = new Date(
+            now.getFullYear(),
+            now.getMonth() - 11,
+            1
+        );
+
+        const monthlySalesResults = await Order.aggregate([
+            {
+                $match: {
+                    paymentStatus: "Paid",
+                    orderStatus: { $ne: "Cancelled" },
+                    createdAt: { $gte: startDate },
+                },
+            },
+            {
+                $unwind: "$orderItems",
+            },
+            {
+                $group: {
+                    _id: {
+                        year: { $year: "$createdAt" },
+                        month: { $month: "$createdAt" },
+                    },
+                    revenue: {
+                        $sum: {
+                            $multiply: [
+                                "$orderItems.price",
+                                "$orderItems.quantity",
+                            ],
+                        },
+                    },
+                    unitsSold: {
+                        $sum: "$orderItems.quantity",
+                    },
+                },
+            },
+            {
+                $sort: {
+                    "_id.year": 1,
+                    "_id.month": 1,
+                },
+            },
+        ]);
+
+        const monthlySalesTrends = [];
+
+        for (let i = 0; i < 12; i++) {
+            const date = new Date(
+                startDate.getFullYear(),
+                startDate.getMonth() + i,
+                1
+            );
+
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+
+            const result = monthlySalesResults.find(
+                (item) =>
+                    item._id.year === year &&
+                    item._id.month === month
+            );
+
+            monthlySalesTrends.push({
+                year,
+                month: date.toLocaleString("en-IN", {
+                    month: "short",
+                }),
+                revenue: Number((result?.revenue || 0).toFixed(2)),
+                unitsSold: result?.unitsSold || 0,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            totalProductRevenue: Number(
+                totalProductRevenue.toFixed(2)
+            ),
+            totalUnitsSold,
+            totalProductsSold: productPerformance.length,
+            bestPerformingProducts,
+            leastPerformingProducts,
+            categoryPerformance,
+            monthlySalesTrends,
+        });
+    } catch (error) {
+        console.error("Product performance analytics error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch product performance analytics.",
+        });
+    }
+};
+
+
+// @desc Get inventory analytics
+// @route GET /api/products/admin/inventory-analytics
+// @access Admin
+
+export const getInventoryAnalytics = async (req, res) => {
+    try {
+        // Get inventory summary
+        const inventorySummary = await Product.aggregate([
+            {
+                $group: {
+                    _id: null,
+                    totalProducts: { $sum: 1 },
+                    totalStockUnits: { $sum: "$stock" },
+                    totalInventoryValue: {
+                        $sum: {
+                            $multiply: ["$price", "$stock"],
+                        },
+                    },
+                    outOfStockProducts: {
+                        $sum: {
+                            $cond: [
+                                { $lte: ["$stock", 0] },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                    lowStockProducts: {
+                        $sum: {
+                            $cond: [
+                                {
+                                    $and: [
+                                        { $gt: ["$stock", 0] },
+                                        { $lte: ["$stock", 5] },
+                                    ],
+                                },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                },
+            },
+        ]);
+
+        const summary = inventorySummary[0] || {
+            totalProducts: 0,
+            totalStockUnits: 0,
+            totalInventoryValue: 0,
+            outOfStockProducts: 0,
+            lowStockProducts: 0,
+        };
+
+        // Inventory value grouped by category
+        const categoryInventory = await Product.aggregate([
+            {
+                $group: {
+                    _id: "$category",
+                    totalProducts: { $sum: 1 },
+                    totalStockUnits: { $sum: "$stock" },
+                    inventoryValue: {
+                        $sum: {
+                            $multiply: ["$price", "$stock"],
+                        },
+                    },
+                },
+            },
+            {
+                $sort: {
+                    inventoryValue: -1,
+                },
+            },
+        ]);
+
+        // Products that are out of stock
+        const outOfStockProducts = await Product.find({
+            stock: { $lte: 0 },
+        })
+            .select("name image price stock category")
+            .sort({ name: 1 });
+
+        // Products with low stock (1 to 5 units)
+        const lowStockProductList = await Product.find({
+            stock: { $gt: 0, $lte: 5 },
+        })
+            .select("name image price stock category")
+            .sort({ stock: 1, name: 1 });
+
+        return res.status(200).json({
+            success: true,
+            summary: {
+                totalProducts: summary.totalProducts,
+                totalStockUnits: summary.totalStockUnits,
+                totalInventoryValue: Number(
+                    summary.totalInventoryValue.toFixed(2)
+                ),
+                outOfStockProducts: summary.outOfStockProducts,
+                lowStockProducts: summary.lowStockProducts,
+            },
+            categoryInventory,
+            outOfStockProducts,
+            lowStockProductList,
+        });
+    } catch (error) {
+        console.error("Inventory analytics error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch inventory analytics.",
         });
     }
 };
