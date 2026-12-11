@@ -303,35 +303,33 @@
 }
 
 
-/* Fix long email display on mobile */
+/* Fix email label and address alignment */
 
-.account-details p {
+.account-details .email-detail {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
   min-width: 0;
 }
 
-.account-details p strong {
-  flex-shrink: 0;
+.account-details .email-detail strong {
+  display: inline;
+  flex: 0 0 auto;
+  min-width: 0;
   white-space: nowrap;
 }
 
-.account-details p:not(strong) {
+.account-details .email-value {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
+  word-break: normal;
 }
 
-.account-details {
+/* Reduce unnecessary spacing after Name label */
+
+.account-details p:not(.email-detail) strong {
   min-width: 0;
-}
-
-.account-card {
-  min-width: 0;
-}
-
-@media (max-width: 480px) {
-  .account-details p {
-    font-size: 14px;
-    flex-wrap: wrap;
-  }
+  margin-right: 4px;
 }

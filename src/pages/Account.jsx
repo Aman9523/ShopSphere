@@ -21,18 +21,21 @@ function Account() {
 
         <div className="account-details">
           <p><strong>Name:</strong> {user?.name}</p>
-          <p><strong>Email:</strong> {user?.email}</p>
+          <p className="email-detail">
+            <strong>Email:</strong>
+            <span className="email-value">{user?.email}</span>
+          </p>
         </div>
       </div>
       <div className="account-actions">
-  <Link to="/my-orders" className="account-action-btn">
-    My Orders
-  </Link>
+        <Link to="/my-orders" className="account-action-btn">
+          My Orders
+        </Link>
 
-  <Link to="/products" className="account-action-btn">
-    Continue Shopping
-  </Link>
-</div>
+        <Link to="/products" className="account-action-btn">
+          Continue Shopping
+        </Link>
+      </div>
     </div>
   );
 }
