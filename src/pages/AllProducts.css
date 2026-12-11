@@ -1,6 +1,7 @@
 
 /* ALL PRODUCTS PAGE */
 .all-products {
+  width: 100%;
   max-width: 1200px;
   margin: 40px auto;
   padding: 0 25px;
@@ -15,6 +16,7 @@
 
 .all-products > p {
   color: #6b7280;
+  line-height: 1.6;
 }
 
 /* FILTERS */
@@ -35,21 +37,33 @@
   padding: 12px;
   background: #f3f4f6;
   border-radius: 8px;
+  box-sizing: border-box;
 }
 
 .filter-search input {
   width: 100%;
+  min-width: 0;
   border: none;
   outline: none;
   background: transparent;
+  color: #111827;
+  font-size: 15px;
+}
+
+.filter-search input::placeholder {
+  color: #6b7280;
 }
 
 .product-filters select,
 .price-filter input {
+  min-height: 44px;
   padding: 12px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   background: white;
+  color: #111827;
+  box-sizing: border-box;
+  font-size: 14px;
 }
 
 .price-filter {
@@ -65,6 +79,7 @@
 }
 
 .clear-filters {
+  min-height: 44px;
   padding: 12px 18px;
   border: none;
   border-radius: 8px;
@@ -108,7 +123,7 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-  transition: 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .all-products .product-card:hover {
@@ -120,6 +135,7 @@
 .all-products .product-card > a {
   display: flex;
   flex-direction: column;
+  flex: 1;
   text-decoration: none;
   color: #111827;
 }
@@ -162,6 +178,7 @@
   align-items: center;
   gap: 8px;
   width: calc(100% - 28px);
+  min-height: 44px;
   margin: auto 14px 14px;
   padding: 12px;
   border: none;
@@ -208,6 +225,7 @@
 
 .pagination button {
   min-width: 40px;
+  min-height: 40px;
   padding: 10px 14px;
   border: 1px solid #ddd;
   border-radius: 6px;
@@ -244,6 +262,7 @@
 /* SMALL TABLET */
 @media (max-width: 768px) {
   .all-products {
+    margin: 30px auto;
     padding: 0 18px;
   }
 
@@ -255,6 +274,7 @@
   .product-filters {
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
   }
 
   .filter-search,
@@ -262,6 +282,7 @@
   .price-filter,
   .clear-filters {
     width: 100%;
+    min-width: 0;
     box-sizing: border-box;
   }
 }
@@ -269,6 +290,7 @@
 /* MOBILE */
 @media (max-width: 480px) {
   .all-products {
+    margin: 24px auto;
     padding: 0 12px;
   }
 
@@ -281,25 +303,46 @@
     gap: 12px;
   }
 
+  .all-products .product-card {
+    border-radius: 10px;
+  }
+
   .all-products .product-card > a img {
     height: 150px;
+    padding: 8px;
   }
 
   .all-products .product-card > a h3 {
+    min-height: 42px;
     font-size: 14px;
+    line-height: 1.4;
     padding: 0 9px;
+    margin: 8px 0;
   }
 
   .all-products .product-card > p {
     font-size: 17px;
     padding: 0 9px;
+    margin-bottom: 12px;
   }
 
   .all-products .product-card > button {
     width: calc(100% - 18px);
+    min-height: 42px;
     margin: auto 9px 9px;
-    padding: 10px 5px;
+    padding: 9px 5px;
     font-size: 12px;
+  }
+
+  .pagination {
+    gap: 7px;
+    margin-top: 30px;
+  }
+
+  .pagination button {
+    min-width: 36px;
+    min-height: 38px;
+    padding: 8px 10px;
   }
 }
 
@@ -311,5 +354,125 @@
 
   .all-products .product-card > a img {
     height: 220px;
+  }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .all-products .product-card {
+    transition: none;
+  }
+
+  .all-products .product-card:hover {
+    transform: none;
+  }
+}
+
+
+/* =================================
+   COLLAPSIBLE MOBILE FILTERS
+================================= */
+
+/* Hidden on desktop */
+.mobile-filter-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-filter-toggle {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    margin: 20px 0 12px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .product-filters {
+    display: none;
+  }
+
+  .product-filters.filters-open {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+  }
+
+  .product-filters input,
+  .product-filters select,
+  .product-filters button {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .product-filters .price-filter {
+    width: 100%;
+  }
+
+  .product-filters .price-filter label {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .product-filters .clear-filters {
+    margin-top: 4px;
+  }
+}
+
+
+/* =================================
+   FINAL ALL PRODUCTS POLISH
+================================= */
+
+/* Refined page heading */
+.all-products h1 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Consistent product image background */
+.all-products .product-card > a img {
+  background: #f8fafc;
+}
+
+/* Better product title readability */
+.all-products .product-card > a h3 {
+  overflow-wrap: break-word;
+}
+
+/* Better keyboard accessibility */
+.product-filters input:focus-visible,
+.product-filters select:focus-visible,
+.clear-filters:focus-visible,
+.mobile-filter-toggle:focus-visible,
+.pagination button:focus-visible,
+.all-products .product-card > button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Remove card movement on touch devices */
+@media (hover: none) {
+  .all-products .product-card:hover {
+    transform: none;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .all-products .product-card,
+  .all-products .product-card > a img {
+    transition: none;
   }
 }

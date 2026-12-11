@@ -269,3 +269,217 @@
     padding: 14px;
   }
 }
+
+
+/* =================================
+   MANAGE PRODUCTS - RESPONSIVE REFINEMENTS
+================================= */
+
+.manage-products,
+.manage-products * {
+  box-sizing: border-box;
+}
+
+.manage-products {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.manage-product-card,
+.manage-product-info,
+.edit-product-form {
+  min-width: 0;
+}
+
+.manage-product-info h3,
+.manage-product-info p,
+.manage-error {
+  overflow-wrap: anywhere;
+}
+
+.manage-product-buttons button,
+.edit-buttons button {
+  min-height: 44px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .manage-products {
+    padding: 18px;
+  }
+
+  .manage-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .manage-product-card img {
+    height: 190px;
+  }
+
+  .manage-product-info {
+    padding: 16px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .manage-products {
+    margin: 22px auto;
+    padding: 12px;
+  }
+
+  .manage-products > h1 {
+    font-size: 25px;
+  }
+
+  .manage-products > p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .manage-products-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .manage-product-card img {
+    height: 210px;
+  }
+
+  .manage-product-buttons {
+    gap: 9px;
+  }
+
+  .manage-product-buttons button {
+    padding: 11px 10px;
+    font-size: 13px;
+  }
+
+  .edit-product-form {
+    margin: 22px 0;
+    padding: 18px 15px;
+  }
+
+  .edit-product-form h2 {
+    font-size: 20px;
+  }
+
+  .edit-product-form input,
+  .edit-product-form textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .edit-product-form textarea {
+    min-height: 110px;
+  }
+
+  .edit-buttons {
+    flex-direction: column;
+  }
+
+  .edit-buttons button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 350px) {
+  .manage-products {
+    padding: 9px;
+  }
+
+  .manage-products > h1 {
+    font-size: 22px;
+  }
+
+  .manage-product-info {
+    padding: 13px;
+  }
+
+  .manage-product-buttons {
+    flex-direction: column;
+  }
+
+  .manage-product-buttons button {
+    width: 100%;
+  }
+
+  .edit-product-form {
+    padding: 14px 11px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .manage-products *,
+  .manage-products *::before,
+  .manage-products *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* =================================
+   FINAL MANAGE PRODUCTS POLISH
+================================= */
+
+/* Consistent heading */
+.manage-products > h1 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Product images */
+.manage-product-card img {
+  background: #ffffff;
+}
+
+/* Better product descriptions */
+.manage-product-info p {
+  overflow-wrap: anywhere;
+}
+
+/* Consistent form focus */
+.edit-product-form input:focus-visible,
+.edit-product-form textarea:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Button accessibility */
+.manage-product-buttons button:focus-visible,
+.edit-buttons button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Better touch-device behavior */
+@media (hover: none) {
+  .manage-product-card:hover {
+    transform: none;
+  }
+
+  .edit-btn:hover,
+  .edit-buttons button:first-child:hover {
+    background: #2563eb;
+  }
+
+  .delete-btn:hover {
+    background: #dc2626;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .manage-product-card,
+  .manage-product-buttons button,
+  .edit-buttons button {
+    transition: none !important;
+  }
+}

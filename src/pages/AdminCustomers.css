@@ -445,3 +445,69 @@
         font-size: 11px;
     }
 }
+
+
+/* =================================
+   FIX MOBILE HORIZONTAL OVERFLOW
+================================= */
+
+.admin-customers-page {
+  width: 100%;
+  max-width: 1400px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.admin-customers-page *,
+.admin-customers-page *::before,
+.admin-customers-page *::after {
+  box-sizing: border-box;
+}
+
+.customers-header,
+.customers-summary,
+.customers-search,
+.customers-table-container,
+.customers-table-header {
+  min-width: 0;
+}
+
+.customers-table-container {
+  width: 100%;
+  max-width: 100%;
+}
+
+.customers-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.customers-table {
+  min-width: 850px;
+}
+
+@media (max-width: 420px) {
+  .admin-customers-page {
+    padding: 20px 12px;
+  }
+
+  .customers-header {
+    width: 100%;
+  }
+
+  .customers-table-header {
+    flex-wrap: wrap;
+  }
+
+  .customers-pagination {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .customers-pagination button {
+    padding: 8px 10px;
+  }
+}

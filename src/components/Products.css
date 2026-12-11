@@ -1,31 +1,33 @@
 
-/* Featured Products Section */
-
+/* FEATURED PRODUCTS SECTION */
 .products {
+  width: 100%;
   max-width: 1250px;
   margin: 55px auto;
   padding: 20px 25px;
+  box-sizing: border-box;
 }
 
-.section-heading {
+/* SECTION HEADING */
+.products .section-heading {
   text-align: center;
   margin-bottom: 35px;
 }
 
-.section-heading h2 {
+.products .section-heading h2 {
   font-size: 32px;
   font-weight: 700;
   color: #111827;
   margin-bottom: 10px;
 }
 
-.section-heading p {
+.products .section-heading p {
   color: #6b7280;
   font-size: 15px;
+  line-height: 1.6;
 }
 
-/* Product Grid */
-
+/* PRODUCT GRID */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -33,9 +35,9 @@
   align-items: stretch;
 }
 
-/* Product Card */
-
+/* PRODUCT CARD */
 .product-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -45,7 +47,6 @@
   text-align: center;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
-  min-width: 0;
 }
 
 .product-card:hover {
@@ -53,14 +54,14 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
 }
 
-/* Product Image Link */
-
+/* PRODUCT IMAGE LINK */
 .product-card > a:first-child {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 230px;
   padding: 15px;
+  box-sizing: border-box;
   background: #f9fafb;
   overflow: hidden;
 }
@@ -76,30 +77,30 @@
   transform: scale(1.05);
 }
 
-/* Product Information */
-
+/* PRODUCT INFORMATION */
 .product-info {
   display: flex;
   flex-direction: column;
   flex: 1;
   padding: 18px;
+  min-width: 0;
 }
 
 .product-info h3 {
   font-size: 16px;
   line-height: 1.5;
   color: #111827;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
   min-height: 48px;
   overflow-wrap: anywhere;
 }
 
-/* Rating */
-
+/* RATING */
 .rating {
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 5px 0 12px;
 }
@@ -109,8 +110,7 @@
   font-size: 14px;
 }
 
-/* Price */
-
+/* PRICE */
 .product-info h4 {
   font-size: 21px;
   font-weight: 700;
@@ -118,16 +118,17 @@
   color: #111827;
 }
 
-/* Add to Cart */
-
+/* ADD TO CART */
 .add-cart-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
+  min-height: 44px;
   padding: 12px;
   margin-top: auto;
+  box-sizing: border-box;
   border: none;
   border-radius: 8px;
   background: #2563eb;
@@ -142,8 +143,12 @@
   background: #1d4ed8;
 }
 
-/* Product Details Link */
+.add-cart-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
 
+/* PRODUCT DETAILS LINK */
 .details-link {
   display: block;
   margin-top: 13px;
@@ -157,8 +162,7 @@
   text-decoration: underline;
 }
 
-/* Laptop */
-
+/* LAPTOP */
 @media (max-width: 1050px) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -166,8 +170,7 @@
   }
 }
 
-/* Tablet */
-
+/* TABLET */
 @media (max-width: 768px) {
   .products {
     padding: 15px 18px;
@@ -183,13 +186,12 @@
     height: 200px;
   }
 
-  .section-heading h2 {
+  .products .section-heading h2 {
     font-size: 27px;
   }
 }
 
-/* Mobile */
-
+/* MOBILE */
 @media (max-width: 480px) {
   .products {
     padding: 12px;
@@ -197,7 +199,12 @@
   }
 
   .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .product-card {
+    border-radius: 10px;
   }
 
   .product-card > a:first-child {
@@ -211,12 +218,22 @@
 
   .product-info h3 {
     font-size: 14px;
+    line-height: 1.4;
     min-height: 42px;
   }
 
   .product-info h4 {
     font-size: 17px;
     margin-bottom: 13px;
+  }
+
+  .rating {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .rating span {
+    font-size: 12px;
   }
 
   .add-cart-btn {
@@ -229,13 +246,16 @@
     font-size: 12px;
   }
 
-  .section-heading h2 {
+  .products .section-heading h2 {
     font-size: 24px;
+  }
+
+  .products .section-heading p {
+    font-size: 14px;
   }
 }
 
-/* Very Small Mobile */
-
+/* VERY SMALL MOBILE */
 @media (max-width: 360px) {
   .product-grid {
     grid-template-columns: 1fr;
@@ -247,5 +267,91 @@
 
   .product-info h3 {
     font-size: 16px;
+  }
+
+  .product-info h4 {
+    font-size: 19px;
+  }
+
+  .add-cart-btn {
+    font-size: 14px;
+  }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card > a:first-child img {
+    transition: none;
+  }
+
+  .product-card:hover,
+  .product-card:hover > a:first-child img {
+    transform: none;
+  }
+}
+
+
+/* =================================
+   FINAL FEATURED PRODUCTS POLISH
+================================= */
+
+/* Refined section heading */
+.products .section-heading h2 {
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.products .section-heading p {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* Consistent product image background */
+.product-card > a:first-child {
+  background: #f8fafc;
+}
+
+/* Better product title readability */
+.product-info h3 {
+  overflow-wrap: break-word;
+}
+
+/* Better button keyboard accessibility */
+.add-cart-btn:focus-visible,
+.details-link:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Refined card border */
+.product-card {
+  border-color: #e5e7eb;
+}
+
+/* Remove hover animation on touch devices */
+@media (hover: none) {
+  .product-card:hover {
+    transform: none;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  }
+
+  .product-card:hover > a:first-child img {
+    transform: none;
+  }
+}
+
+/* Improved large-screen spacing */
+@media (min-width: 1200px) {
+  .product-grid {
+    gap: 28px;
+  }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .add-cart-btn,
+  .details-link {
+    transition: none;
   }
 }

@@ -2973,3 +2973,599 @@
         font-size: 23px;
     }
 }
+
+
+/* =========================================
+   ADMIN DASHBOARD - FINAL RESPONSIVE FIXES
+========================================= */
+
+/* Prevent overflow throughout dashboard */
+
+.admin-dashboard,
+.admin-dashboard * {
+  min-width: 0;
+}
+
+.admin-dashboard {
+  width: 100%;
+}
+
+.admin-dashboard svg {
+  flex-shrink: 0;
+}
+
+.admin-dashboard h1,
+.admin-dashboard h2,
+.admin-dashboard h3,
+.admin-dashboard h4,
+.admin-dashboard p,
+.admin-dashboard span,
+.admin-dashboard strong {
+  overflow-wrap: anywhere;
+}
+
+/* Tablet layout */
+
+@media (max-width: 1024px) {
+  .admin-dashboard {
+    padding: 28px 20px 45px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payment-summary-grid,
+  .product-performance-stats,
+  .fulfillment-stats-grid,
+  .cancellation-stats-grid,
+  .return-refund-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .retention-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .segmentation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .clv-content-grid,
+  .product-performance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Smaller tablets */
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 22px 15px 40px;
+  }
+
+  .admin-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .admin-header h1 {
+    font-size: 25px;
+    flex-wrap: wrap;
+  }
+
+  .refresh-btn,
+  .activity-refresh-btn {
+    min-height: 44px;
+  }
+
+  .dashboard-section,
+  .sales-analytics-section,
+  .order-status-section,
+  .customer-analytics-section,
+  .top-products-section,
+  .low-stock-section,
+  .payment-analytics-section,
+  .activity-feed-section,
+  .customer-segmentation-section,
+  .customer-retention-section,
+  .customer-lifetime-section,
+  .product-performance-section,
+  .inventory-analytics-section,
+  .fulfillment-analytics-section {
+    padding: 19px;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .order-status-grid,
+  .payment-method-grid,
+  .cancellation-panels-grid,
+  .return-refund-panels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-method-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sales-analytics-header,
+  .order-status-header,
+  .customer-analytics-header,
+  .top-products-header,
+  .low-stock-header,
+  .payment-analytics-header,
+  .activity-feed-header,
+  .customer-segmentation-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .recent-orders-table {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sales-chart,
+  .customer-chart,
+  .retention-chart,
+  .product-monthly-chart {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sales-chart-column,
+  .customer-chart-column,
+  .retention-chart-column,
+  .product-month-column {
+    flex-shrink: 0;
+  }
+
+  .top-product-card,
+  .performance-product-row,
+  .activity-item {
+    min-width: 0;
+  }
+}
+
+/* Mobile phones */
+
+@media (max-width: 600px) {
+  .admin-dashboard {
+    padding: 18px 12px 35px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .admin-header h1 {
+    font-size: 23px;
+    gap: 9px;
+  }
+
+  .admin-header p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .refresh-btn {
+    width: 100%;
+  }
+
+  .stats-grid,
+  .quick-actions,
+  .customer-summary-grid,
+  .payment-summary-grid,
+  .payment-method-grid,
+  .payment-method-details,
+  .product-performance-stats,
+  .inventory-stats-grid,
+  .inventory-lists-grid,
+  .fulfillment-stats-grid,
+  .cancellation-stats-grid,
+  .cancellation-panels-grid,
+  .return-refund-stats-grid,
+  .return-refund-panels-grid,
+  .segmentation-grid,
+  .retention-summary-grid,
+  .clv-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section,
+  .sales-analytics-section,
+  .order-status-section,
+  .customer-analytics-section,
+  .top-products-section,
+  .low-stock-section,
+  .payment-analytics-section,
+  .activity-feed-section,
+  .customer-segmentation-section,
+  .customer-retention-section,
+  .customer-lifetime-section,
+  .product-performance-section,
+  .inventory-analytics-section,
+  .fulfillment-analytics-section,
+  .cancellation-panel,
+  .cancellation-stat-card,
+  .return-refund-panel,
+  .return-refund-stat-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .dashboard-section > h2,
+  .section-heading h2 {
+    font-size: 17px;
+  }
+
+  .sales-analytics-header,
+  .order-status-header,
+  .customer-analytics-header,
+  .top-products-header,
+  .low-stock-header,
+  .payment-analytics-header,
+  .activity-feed-header,
+  .customer-segmentation-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sales-analytics-header h2,
+  .order-status-header h2,
+  .customer-analytics-header h2,
+  .top-products-header h2,
+  .low-stock-header h2,
+  .payment-analytics-header h2,
+  .activity-feed-header h2,
+  .customer-segmentation-header h2 {
+    font-size: 18px;
+  }
+
+  .analytics-period-select {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .analytics-label,
+  .customer-analytics-label,
+  .low-stock-count,
+  .retention-period-label,
+  .clv-period-label {
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .stat-card {
+    padding: 17px;
+  }
+
+  .stat-card h3 {
+    font-size: 21px;
+  }
+
+  .action-card {
+    min-height: 52px;
+    justify-content: flex-start;
+  }
+
+  .recent-orders-table table {
+    min-width: 570px;
+  }
+
+  .recent-orders-table th,
+  .recent-orders-table td {
+    padding: 12px;
+    white-space: nowrap;
+  }
+
+  .sales-chart,
+  .customer-chart {
+    height: 205px;
+    gap: 8px;
+  }
+
+  .sales-chart-bar-area,
+  .customer-chart-bar-area {
+    height: 160px;
+  }
+
+  .retention-chart {
+    height: 185px;
+    gap: 8px;
+  }
+
+  .product-monthly-chart {
+    height: 190px;
+  }
+
+  .payment-summary-card,
+  .payment-method-card,
+  .performance-stat-card,
+  .inventory-stat-card,
+  .inventory-panel,
+  .fulfillment-stat-card,
+  .fulfillment-panel,
+  .clv-summary-card,
+  .clv-panel {
+    padding: 16px;
+  }
+
+  .payment-summary-card strong,
+  .performance-stat-card p,
+  .fulfillment-stat-card p {
+    font-size: 23px;
+  }
+
+  .activity-feed-header {
+    width: 100%;
+  }
+
+  .activity-refresh-btn {
+    width: 100%;
+  }
+
+  .activity-item {
+    gap: 10px;
+    padding: 14px 0;
+  }
+
+  .activity-content > p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .top-product-card {
+    flex-wrap: wrap;
+  }
+
+  .top-product-card > strong {
+    margin-left: auto;
+  }
+
+  .low-stock-card {
+    flex-wrap: wrap;
+  }
+
+  .low-stock-number,
+  .out-of-stock {
+    margin-left: auto;
+  }
+
+  .clv-category-item {
+    flex-wrap: wrap;
+  }
+
+  .cancellation-reason-row,
+  .cancellation-month-row,
+  .return-refund-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .cancellation-reason-row strong,
+  .cancellation-month-row strong,
+  .return-refund-row strong {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Very small mobile screens */
+
+@media (max-width: 380px) {
+  .admin-dashboard {
+    padding: 15px 9px 30px;
+  }
+
+  .admin-header h1 {
+    font-size: 21px;
+  }
+
+  .dashboard-section,
+  .sales-analytics-section,
+  .order-status-section,
+  .customer-analytics-section,
+  .top-products-section,
+  .low-stock-section,
+  .payment-analytics-section,
+  .activity-feed-section,
+  .customer-segmentation-section,
+  .customer-retention-section,
+  .customer-lifetime-section,
+  .product-performance-section,
+  .inventory-analytics-section,
+  .fulfillment-analytics-section,
+  .cancellation-panel,
+  .return-refund-panel {
+    padding: 13px;
+  }
+
+  .stat-card {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .stat-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+  }
+
+  .stat-card h3 {
+    font-size: 19px;
+  }
+
+  .order-status-card {
+    padding: 14px;
+  }
+
+  .order-status-card-top {
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .order-status-card-top strong {
+    font-size: 16px;
+  }
+
+  .top-product-image,
+  .top-product-image-placeholder {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .top-product-card > strong {
+    font-size: 12px;
+  }
+
+  .activity-icon {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+  }
+
+  .payment-summary-card strong,
+  .retention-summary-card strong,
+  .clv-summary-card strong {
+    font-size: 22px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard *,
+  .admin-dashboard *::before,
+  .admin-dashboard *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================
+   FINAL ADMIN DASHBOARD POLISH
+========================================= */
+
+/* Consistent section headings */
+.admin-dashboard .section-heading,
+.admin-dashboard .sales-analytics-header,
+.admin-dashboard .order-status-header,
+.admin-dashboard .customer-analytics-header,
+.admin-dashboard .top-products-header,
+.admin-dashboard .low-stock-header,
+.admin-dashboard .payment-analytics-header,
+.admin-dashboard .activity-feed-header,
+.admin-dashboard .customer-segmentation-header {
+  min-width: 0;
+}
+
+.admin-dashboard .section-heading h2,
+.admin-dashboard .sales-analytics-header h2,
+.admin-dashboard .order-status-header h2,
+.admin-dashboard .customer-analytics-header h2,
+.admin-dashboard .top-products-header h2,
+.admin-dashboard .low-stock-header h2,
+.admin-dashboard .payment-analytics-header h2,
+.admin-dashboard .activity-feed-header h2,
+.admin-dashboard .customer-segmentation-header h2 {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Prevent long content from breaking cards */
+.admin-dashboard .stat-card,
+.admin-dashboard .payment-summary-card,
+.admin-dashboard .retention-summary-card,
+.admin-dashboard .clv-summary-card,
+.admin-dashboard .performance-stat-card,
+.admin-dashboard .inventory-stat-card,
+.admin-dashboard .fulfillment-stat-card {
+  min-width: 0;
+}
+
+.admin-dashboard .top-product-info,
+.admin-dashboard .activity-content,
+.admin-dashboard .clv-customer-info {
+  overflow-wrap: anywhere;
+}
+
+/* Consistent keyboard focus */
+.admin-dashboard button:focus-visible,
+.admin-dashboard a:focus-visible,
+.admin-dashboard select:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.analytics-period-select:focus-visible {
+  border-color: #2563eb;
+}
+
+/* Better touch-device behavior */
+@media (hover: none) {
+  .stat-card:hover,
+  .customer-summary-card:hover,
+  .segmentation-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .action-card:hover {
+    color: #1d4ed8;
+    background: #f8faff;
+    border-color: #dce8ff;
+    transform: none;
+  }
+}
+
+/* Better small-screen chart scrolling */
+@media (max-width: 600px) {
+  .sales-chart,
+  .customer-chart,
+  .retention-chart,
+  .product-monthly-chart {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .sales-chart-column,
+  .customer-chart-column,
+  .retention-chart-column,
+  .product-month-column {
+    flex-shrink: 0;
+  }
+
+  .payment-analytics-header,
+  .customer-segmentation-header {
+    width: 100%;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard .stat-card,
+  .admin-dashboard .action-card,
+  .admin-dashboard .customer-summary-card,
+  .admin-dashboard .segmentation-card {
+    transform: none !important;
+    transition: none !important;
+  }
+}

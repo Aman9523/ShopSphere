@@ -1,10 +1,10 @@
-
-/* Hero Section */
-
+/* HERO SECTION */
 .hero {
+  width: calc(100% - 40px);
   max-width: 1250px;
   margin: 40px auto;
   padding: 55px 50px;
+  box-sizing: border-box;
   background: linear-gradient(120deg, #eff6ff, #dbeafe);
   border-radius: 20px;
 
@@ -16,8 +16,7 @@
   overflow: hidden;
 }
 
-/* Hero Content */
-
+/* HERO CONTENT */
 .hero-content {
   flex: 1;
   min-width: 0;
@@ -40,7 +39,8 @@
   line-height: 1.15;
   font-weight: 800;
   color: #111827;
-  margin-bottom: 22px;
+  margin: 0 0 22px;
+  overflow-wrap: break-word;
 }
 
 .hero-content h1 span {
@@ -53,23 +53,22 @@
   font-size: 16px;
   line-height: 1.8;
   max-width: 460px;
-  margin-bottom: 30px;
+  margin: 0 0 30px;
 }
 
-/* Shop Button */
-
+/* SHOP BUTTON */
 .shop-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   gap: 10px;
-
+  min-height: 48px;
   padding: 15px 28px;
+  box-sizing: border-box;
   background: #2563eb;
   color: #ffffff;
-
-  border: none;
+border: none;
   border-radius: 9px;
   font-size: 15px;
   font-weight: 700;
@@ -83,8 +82,7 @@
   box-shadow: 0 7px 18px rgba(37, 99, 235, 0.25);
 }
 
-/* Hero Image */
-
+/* HERO IMAGE */
 .hero-image {
   flex: 1;
   min-width: 0;
@@ -100,11 +98,10 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
 }
 
-/* Tablet */
-
+/* TABLET */
 @media (max-width: 900px) {
   .hero {
-    margin: 30px 20px;
+    margin: 30px auto;
     padding: 40px 30px;
     gap: 25px;
   }
@@ -118,15 +115,16 @@
   }
 }
 
-/* Mobile */
-
+/* MOBILE */
 @media (max-width: 650px) {
   .hero {
     flex-direction: column;
     align-items: stretch;
-    margin: 20px 15px;
+    width: calc(100% - 30px);
+    margin: 20px auto;
     padding: 30px 22px;
-    gap: 28px;
+    gap: 25px;
+    border-radius: 16px;
   }
 
   .hero-content {
@@ -134,40 +132,101 @@
   }
 
   .hero-content h1 {
-    font-size: 34px;
+    font-size: clamp(29px, 7vw, 34px);
+    line-height: 1.2;
   }
 
   .hero-content p {
     font-size: 14px;
-    margin-left: auto;
-    margin-right: auto;
+    line-height: 1.7;
+    margin: 0 auto 24px;
   }
 
   .shop-btn {
     margin: 0 auto;
+    width: 100%;
+    max-width: 220px;
+    padding: 13px 20px;
   }
 
   .hero-image img {
-    height: 240px;
+    height: clamp(190px, 55vw, 260px);
+    border-radius: 12px;
   }
 }
 
-/* Small Mobile */
-
+/* SMALL MOBILE */
 @media (max-width: 380px) {
   .hero {
+    width: calc(100% - 24px);
     padding: 25px 16px;
+    gap: 22px;
   }
 
   .hero-content h1 {
     font-size: 29px;
+}
+  .hero-tag {
+    font-size: 10px;
+    padding: 8px 12px;
   }
 
   .hero-image img {
-    height: 200px;
+    height: 190px;
+  }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .shop-btn {
+    transition: none;
   }
 
-  .hero-tag {
-    font-size: 10px;
+  .shop-btn:hover {
+    transform: none;
+  }
+}
+
+
+/* =================================
+   FINAL HERO POLISH
+================================= */
+
+/* Better desktop proportions */
+@media (min-width: 901px) {
+  .hero-content {
+    padding-right: 10px;
+  }
+
+  .hero-image {
+    max-width: 560px;
+  }
+
+  .hero-image img {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+/* Better button keyboard accessibility */
+.shop-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 4px;
+}
+
+/* Improve image rendering */
+.hero-image img {
+  background: #e5e7eb;
+}
+
+/* Prevent awkward text spacing on narrow screens */
+.hero-content p {
+  text-wrap: pretty;
+}
+
+/* Remove hover movement on touch devices */
+@media (hover: none) {
+  .shop-btn:hover {
+    transform: none;
+    box-shadow: none;
   }
 }

@@ -1,20 +1,25 @@
 
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import API from "../services/api";
 import { useCart } from "../context/CartContext";
 import "./AllProducts.css";
 
 function AllProducts() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState(["All"]);
-
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [search, setSearch] = useState(
+    searchParams.get("search") || ""
+  );
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get("category") || "All"
+  );
   const [sort, setSort] = useState("default");
 
   const [minPrice, setMinPrice] = useState("");
@@ -25,9 +30,16 @@ function AllProducts() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
 
+
   const limit = 8;
 
   const { addToCart } = useCart();
+
+  // Sync search input with URL query parameters
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+    setSelectedCategory(searchParams.get("category") || "All");
+  }, [searchParams]);
 
   // Fetch available categories
   useEffect(() => {
@@ -90,14 +102,14 @@ function AllProducts() {
         }
 
         if (sort === "low-high") {
-  params.sort = "priceLow";
-} else if (sort === "high-low") {
-  params.sort = "priceHigh";
-} else if (sort === "name") {
-  params.sort = "name";
-} else {
-  params.sort = "newest";
-}
+          params.sort = "priceLow";
+        } else if (sort === "high-low") {
+          params.sort = "priceHigh";
+        } else if (sort === "name") {
+          params.sort = "name";
+        } else {
+          params.sort = "newest";
+        }
         const response = await API.get("/products", { params });
 
         if (cancelled) return;
@@ -159,8 +171,20 @@ function AllProducts() {
       <h1>All Products</h1>
       <p>Explore our collection of products.</p>
 
+      {/* Mobile Filter Toggle */}
+      <button
+        type="button"
+        className="mobile-filter-toggle"
+        onClick={() => setFiltersOpen((prev) => !prev)}
+        aria-expanded={filtersOpen}
+      >
+        {filtersOpen ? "Hide Filters −" : "Show Filters +"}
+      </button>
+
       {/* Search and filters */}
-      <div className="product-filters">
+      <div
+        className={`product-filters ${filtersOpen ? "filters-open" : ""}`}
+      >
         <div className="filter-search">
           <input
             type="text"
@@ -218,10 +242,12 @@ function AllProducts() {
           className="clear-filters"
           onClick={() => {
             setSearch("");
+            setSearchParams({});
             setSelectedCategory("All");
             setSort("default");
             setMinPrice("");
             setMaxPrice("");
+            setCurrentPage(1);
           }}
         >
           Clear Filters

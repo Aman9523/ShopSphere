@@ -1,16 +1,21 @@
+/* =================================
+   MY ORDERS PAGE
+================================= */
 
 .my-orders-page {
-  width: 100%;
+  width: calc(100% - 40px);
   max-width: 1100px;
   margin: 40px auto;
-  padding: 20px;
+  padding: 10px 0;
   min-height: 60vh;
+  box-sizing: border-box;
 }
 
 .my-orders-page h1 {
   margin-bottom: 8px;
   color: #1f2937;
-  font-size: 32px;
+  font-size: clamp(25px, 3vw, 32px);
+  overflow-wrap: anywhere;
 }
 
 .orders-subtitle {
@@ -19,16 +24,22 @@
   font-size: 15px;
 }
 
-/* Orders List */
+/* =================================
+   ORDERS LIST
+================================= */
+
 .orders-list {
   display: flex;
   flex-direction: column;
   gap: 25px;
+  min-width: 0;
 }
 
 .order-card {
+  min-width: 0;
   background: #fff;
   padding: 25px;
+  box-sizing: border-box;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
@@ -39,7 +50,10 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
 }
 
-/* Order Header */
+/* =================================
+   ORDER HEADER
+================================= */
+
 .order-header {
   display: flex;
   justify-content: space-between;
@@ -47,6 +61,10 @@
   gap: 15px;
   padding-bottom: 18px;
   border-bottom: 1px solid #e5e7eb;
+}
+
+.order-header > div {
+  min-width: 0;
 }
 
 .order-header h3 {
@@ -57,6 +75,7 @@
   margin-bottom: 7px;
   color: #1f2937;
   font-size: 17px;
+  overflow-wrap: anywhere;
 }
 
 .order-header h3 svg {
@@ -67,9 +86,13 @@
 .order-header p {
   color: #777;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-/* Order Status */
+/* =================================
+   ORDER STATUS
+================================= */
+
 .order-status {
   display: inline-block;
   padding: 7px 14px;
@@ -79,6 +102,7 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .order-status.processing {
@@ -101,15 +125,20 @@
   color: #b91c1c;
 }
 
-/* Ordered Products */
+/* =================================
+   ORDERED PRODUCTS
+================================= */
+
 .order-products {
   padding: 15px 0;
+  min-width: 0;
 }
 
 .order-product {
   display: flex;
   align-items: center;
   gap: 18px;
+  min-width: 0;
   padding: 14px 0;
   border-bottom: 1px solid #f1f1f1;
 }
@@ -124,24 +153,34 @@
   flex-shrink: 0;
   object-fit: contain;
   padding: 5px;
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid #eee;
   border-radius: 9px;
+}
+
+.order-product > div {
+  min-width: 0;
 }
 
 .order-product h4 {
   margin-bottom: 7px;
   color: #1f2937;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .order-product p {
   color: #666;
   font-size: 14px;
   margin: 4px 0;
+  overflow-wrap: anywhere;
 }
 
-/* Payment and Total */
+/* =================================
+   PAYMENT AND TOTAL
+================================= */
+
 .order-footer {
   display: flex;
   justify-content: space-between;
@@ -153,6 +192,7 @@
 
 .order-footer > div {
   min-width: 130px;
+  flex: 1;
 }
 
 .order-footer p {
@@ -167,13 +207,17 @@
   overflow-wrap: anywhere;
 }
 
-/* Empty Orders */
+/* =================================
+   EMPTY ORDERS
+================================= */
+
 .no-orders {
   text-align: center;
   padding: 70px 20px;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
+  box-sizing: border-box;
 }
 
 .no-orders svg {
@@ -184,6 +228,7 @@
 .no-orders h2 {
   color: #1f2937;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .no-orders p {
@@ -192,8 +237,12 @@
 }
 
 .shop-now-btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 12px 25px;
+  box-sizing: border-box;
   background: #2563eb;
   color: white;
   text-decoration: none;
@@ -206,21 +255,151 @@
   background: #1d4ed8;
 }
 
-/* Error Message */
+/* =================================
+   ERROR MESSAGE
+================================= */
+
 .orders-error {
   color: #dc2626;
   margin-top: 12px;
+  overflow-wrap: anywhere;
 }
 
-/* Tablet */
+/* =================================
+   ORDER ACTIONS
+================================= */
+
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cancel-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cancel-order-btn:hover {
+  background: #b91c1c;
+}
+
+.cancel-order-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =================================
+   RETURN REQUEST SECTION
+================================= */
+
+.return-request-section {
+  margin-top: 18px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.return-request-section p {
+  margin: 6px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.return-request-btn {
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.return-request-btn:hover {
+  background: #1d4ed8;
+}
+
+.return-request-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.return-status {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.return-expired {
+  color: #dc2626 !important;
+  font-weight: 600;
+}
+
+/* =================================
+   CUSTOMER REFUND DETAILS
+================================= */
+
+.customer-refund-details {
+  margin-top: 14px;
+  padding: 15px;
+  box-sizing: border-box;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+}
+
+.customer-refund-details p {
+  margin: 7px 0;
+  color: #166534;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.customer-refund-details strong {
+  color: #14532d;
+}
+
+.customer-refund-details p:last-child {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* =================================
+   TABLET
+================================= */
+
 @media (max-width: 768px) {
   .my-orders-page {
+    width: calc(100% - 36px);
     margin: 25px auto;
-    padding: 18px;
-  }
-
-  .my-orders-page h1 {
-    font-size: 28px;
   }
 
   .order-card {
@@ -234,19 +413,23 @@
   }
 }
 
-/* Mobile */
+/* =================================
+   MOBILE
+================================= */
+
 @media (max-width: 600px) {
   .my-orders-page {
+    width: calc(100% - 30px);
     margin: 20px auto;
-    padding: 15px;
-  }
-
-  .my-orders-page h1 {
-    font-size: 25px;
   }
 
   .orders-subtitle {
     margin-bottom: 22px;
+    font-size: 14px;
+  }
+
+  .orders-list {
+    gap: 18px;
   }
 
   .order-card {
@@ -277,9 +460,33 @@
     font-size: 14px;
   }
 
+  .order-product p {
+    font-size: 13px;
+  }
+
   .order-footer {
     grid-template-columns: 1fr;
     gap: 15px;
+  }
+
+  .order-actions {
+    justify-content: stretch;
+  }
+
+  .cancel-order-btn {
+    width: 100%;
+  }
+
+  .return-request-section {
+    padding: 13px;
+  }
+
+  .return-request-btn {
+    width: 100%;
+  }
+
+  .customer-refund-details {
+    padding: 13px;
   }
 
   .no-orders {
@@ -287,10 +494,13 @@
   }
 }
 
-/* Small Mobile */
+/* =================================
+   SMALL MOBILE
+================================= */
+
 @media (max-width: 380px) {
   .my-orders-page {
-    padding: 12px;
+    width: calc(100% - 24px);
   }
 
   .order-card {
@@ -310,112 +520,71 @@
     font-size: 12px;
     padding: 6px 11px;
   }
+
+  .order-footer strong {
+    font-size: 13px;
+  }
+
+  .return-request-section,
+  .customer-refund-details {
+    padding: 11px;
+  }
 }
 
-.order-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 18px;
+/* =================================
+   REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .order-card,
+  .shop-now-btn,
+  .cancel-order-btn {
+    transition: none;
+  }
 }
 
-.cancel-order-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #dc2626;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
+
+/* =================================
+   FINAL MY ORDERS POLISH
+================================= */
+
+.my-orders-page h1 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
-.cancel-order-btn:hover {
-  background: #b91c1c;
+.order-product img {
+  background: #f8fafc;
 }
 
-.cancel-order-btn:disabled {
-  opacity: 0.6;
+.order-header h3 {
+  line-height: 1.5;
+}
+
+/* Keyboard accessibility */
+.shop-now-btn:focus-visible,
+.cancel-order-btn:focus-visible,
+.return-request-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Clearer interaction for disabled actions */
+.cancel-order-btn:disabled,
+.return-request-btn:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Return Request Section */
-.return-request-section {
-    margin-top: 18px;
-    padding: 16px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-}
+/* Avoid hover movement on touch devices */
+@media (hover: none) {
+  .order-card:hover {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+  }
 
-.return-request-section p {
-    margin: 6px 0;
-    color: #475569;
-    font-size: 14px;
-}
-
-.return-request-btn {
-    margin-top: 10px;
-    padding: 10px 16px;
+  .shop-now-btn:hover,
+  .cancel-order-btn:hover,
+  .return-request-btn:hover {
     background: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.return-request-btn:hover {
-    background: #1d4ed8;
-}
-
-.return-request-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.return-status {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #dbeafe;
-    color: #1e40af;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.return-expired {
-    color: #dc2626 !important;
-    font-weight: 600;
-}
-
-/* Customer Refund Details */
-.customer-refund-details {
-    margin-top: 14px;
-    padding: 15px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 8px;
-}
-
-.customer-refund-details p {
-    margin: 7px 0;
-    color: #166534;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.customer-refund-details strong {
-    color: #14532d;
-}
-
-.customer-refund-details p:last-child {
-    margin-top: 12px;
-    font-size: 12px;
-    color: #64748b;
+  }
 }

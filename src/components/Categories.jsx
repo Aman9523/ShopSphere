@@ -1,5 +1,6 @@
 
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import "./Categories.css";
 
 const categories = [
@@ -22,6 +23,14 @@ const categories = [
 ];
 
 function Categories() {
+  const navigate = useNavigate();
+
+  const handleCategoryClick = (categoryName) => {
+    navigate(
+      `/products?category=${encodeURIComponent(categoryName)}`
+    );
+  };
+
   return (
     <section className="categories">
       <div className="section-heading">
@@ -31,8 +40,21 @@ function Categories() {
 
       <div className="category-grid">
         {categories.map((category) => (
-          <div className="category-card" key={category.name}>
+          <div
+            className="category-card"
+            key={category.name}
+            onClick={() => handleCategoryClick(category.name)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleCategoryClick(category.name);
+              }
+            }}
+          >
             <img src={category.image} alt={category.name} />
+
             <div className="category-overlay">
               <h3>{category.name}</h3>
             </div>

@@ -1,5 +1,6 @@
+
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import {
   Search,
   ShoppingCart,
@@ -7,20 +8,33 @@ import {
   Bell,
   Users,
   RotateCcw,
+  Menu,
+  X,
 } from "lucide-react";
+
 import "./Navbar.css";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import API from "../services/api";
 import socket from "../services/socket";
+
 function Navbar() {
   const { cartCount } = useCart();
   const { user, logout } = useAuth();
+
   const navigate = useNavigate();
   const location = useLocation();
 
   const [unreadCount, setUnreadCount] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
+  // Close mobile menu after navigation
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // Notification functionality
   useEffect(() => {
     if (!user) {
       setUnreadCount(0);
@@ -39,16 +53,13 @@ function Navbar() {
       }
     };
 
-    // Fetch the current unread count
-    fetchUnreadCount();
+  fetchUnreadCount();
 
-    // Handle new notifications
-    const handleNewNotification = () => {
+  const handleNewNotification = () => {
       setUnreadCount((previous) => previous + 1);
     };
 
-    // Handle notifications being marked as read
-    const handleNotificationsUpdated = () => {
+  const handleNotificationsUpdated = () => {
       fetchUnreadCount();
     };
 
@@ -69,9 +80,29 @@ function Navbar() {
     };
   }, [user, location.pathname]);
 
+  // Product search
+  const handleSearch = (e) => {
+    e.preventDefault();
+
+    const query = searchTerm.trim();
+
+    if (!query) return;
+
+    setMenuOpen(false);
+
+    navigate(`/products?search=${encodeURIComponent(query)}`);
+  };
+
+  // Logout
   const handleLogout = () => {
+    setMenuOpen(false);
     logout();
     navigate("/login");
+  };
+
+  // Close menu manually
+  const closeMenu = () => {
+    setMenuOpen(false);
   };
 
   return (
@@ -79,48 +110,66 @@ function Navbar() {
       <div className="nav-container">
 
         {/* Logo */}
-        <Link to="/" className="logo">
+        <Link to="/" className="logo" onClick={closeMenu}>
           Shop<span>Sphere</span>
         </Link>
 
         {/* Search Bar */}
-        <div className="search-box">
+        <form className="search-box" onSubmit={handleSearch}>
           <input
             type="text"
             placeholder="Search products..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <button>
+
+          <button type="submit" aria-label="Search products">
             <Search size={20} />
           </button>
-        </div>
+        </form>
 
         {/* Navigation */}
-        <nav className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/products">Products</Link>
+        <nav
+          id="main-navigation"
+          className={`nav-links ${menuOpen ? "nav-links-open" : ""}`}
+        >
+          <NavLink
+            to="/"
+            end
+            onClick={closeMenu}
+          >
+            Home
+          </NavLink>
+
+          <NavLink
+            to="/products"
+            onClick={closeMenu}
+          >
+            Products
+          </NavLink>
 
           {user ? (
             <>
-              <Link to="/account">
+              <NavLink to="/account" onClick={closeMenu}>
                 <User size={18} />
                 Account
-              </Link>
-              {/* Admin Customers Link */}
+              </NavLink>
+
               {user.role === "admin" && (
-                <Link to="/admin/customers">
+                <NavLink to="/admin/customers" onClick={closeMenu}>
                   <Users size={18} />
                   Customers
-                </Link>
+                </NavLink>
               )}
 
               {user.role === "admin" && (
-                <Link to="/admin/returns">
+                <NavLink to="/admin/returns" onClick={closeMenu}>
                   <RotateCcw size={18} />
                   Returns & Refunds
-                </Link>
+                </NavLink>
               )}
-              {/* Admin Notification Bell */}
-              <Link
+
+              <NavLink
                 to={
                   user.role === "admin"
                     ? "/admin/notifications"
@@ -128,6 +177,7 @@ function Navbar() {
                 }
                 className="admin-notification-link"
                 title="Notifications"
+                onClick={closeMenu}
               >
                 <span className="notification-bell-wrapper">
                   <Bell size={20} />
@@ -138,24 +188,42 @@ function Navbar() {
                     </span>
                   )}
                 </span>
+
                 Notifications
-              </Link>
+              </NavLink>
+
               <button onClick={handleLogout}>
                 Logout
               </button>
             </>
           ) : (
-            <Link to="/login">
+            <NavLink to="/login" onClick={closeMenu}>
               <User size={18} />
               Login
-            </Link>
+            </NavLink>
           )}
 
-          <Link to="/cart" className="cart-link">
+          <NavLink
+            to="/cart"
+            className="cart-link"
+            onClick={closeMenu}
+          >
             <ShoppingCart size={20} />
             Cart ({cartCount})
-          </Link>
+          </NavLink>
         </nav>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="mobile-menu-toggle"
+          onClick={() => setMenuOpen((previous) => !previous)}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          type="button"
+        >
+          {menuOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
 
       </div>
     </header>

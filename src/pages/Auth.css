@@ -86,3 +86,177 @@
   color: #b91c1c;
   font-size: 14px;
 }
+
+
+/* =================================
+   AUTH PAGES - RESPONSIVE REFINEMENTS
+================================= */
+
+.auth-container,
+.auth-container * {
+  box-sizing: border-box;
+}
+
+.auth-container {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.auth-form {
+  min-width: 0;
+}
+
+.auth-form input {
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  color: #1e293b;
+}
+
+.auth-form button {
+  min-height: 46px;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .auth-container {
+    min-height: 75vh;
+    padding: 25px 20px;
+  }
+
+  .auth-form {
+    max-width: 450px;
+    padding: 30px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .auth-container {
+    min-height: 75vh;
+    padding: 22px 14px;
+  }
+
+  .auth-form {
+    padding: 25px 20px;
+    border-radius: 10px;
+  }
+
+  .auth-form h2 {
+    font-size: 24px;
+  }
+
+  .auth-form > p:first-of-type {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .auth-form input {
+    padding: 12px;
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .auth-form button {
+    font-size: 15px;
+  }
+
+  .auth-switch {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .auth-error {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 350px) {
+  .auth-container {
+    padding: 18px 10px;
+  }
+
+  .auth-form {
+    padding: 22px 15px;
+  }
+
+  .auth-form h2 {
+    font-size: 22px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .auth-container *,
+  .auth-container *::before,
+  .auth-container *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* =================================
+   FINAL AUTH PAGES POLISH
+================================= */
+
+/* Form appearance */
+.auth-form {
+  border: 1px solid #e5e7eb;
+}
+
+.auth-form h2 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Input focus */
+.auth-form input:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Button interaction */
+.auth-form button {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-form button:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+/* Disabled button */
+.auth-form button:disabled {
+  opacity: 0.6;
+}
+
+/* Error message */
+.auth-error {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Link accessibility */
+.auth-switch a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Touch devices */
+@media (hover: none) {
+  .auth-form button:hover:not(:disabled) {
+    background: #2563eb;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .auth-form button {
+    transition: none !important;
+    transform: none !important;
+  }
+}

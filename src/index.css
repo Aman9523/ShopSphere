@@ -162,3 +162,7 @@ body {
     flex-wrap: wrap;
   }
 }
+
+.app-main {
+  padding-bottom: 85px;
+}

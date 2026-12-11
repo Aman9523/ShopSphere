@@ -1,34 +1,43 @@
-
-/* Main Checkout Page */
+/* =================================
+   MAIN CHECKOUT PAGE
+================================= */
 
 .checkout-page {
+  width: calc(100% - 40px);
   max-width: 1200px;
   margin: 45px auto;
-  padding: 0 25px;
   min-height: 60vh;
+  box-sizing: border-box;
 }
 
 .checkout-page > h1 {
-  font-size: 32px;
+  font-size: clamp(26px, 3vw, 32px);
   color: #111827;
   margin-bottom: 30px;
+  overflow-wrap: anywhere;
 }
 
-/* Checkout Layout */
+/* =================================
+   CHECKOUT LAYOUT
+================================= */
 
 .checkout-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   gap: 30px;
   align-items: start;
 }
 
-/* Form and Summary Cards */
+/* =================================
+   FORM AND SUMMARY CARDS
+================================= */
 
 .checkout-form,
 .checkout-summary {
+  min-width: 0;
   background: #ffffff;
   padding: 28px;
+  box-sizing: border-box;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
@@ -45,9 +54,12 @@
   font-size: 22px;
   color: #111827;
   margin-bottom: 18px;
+  overflow-wrap: anywhere;
 }
 
-/* Shipping Form */
+/* =================================
+   SHIPPING FORM
+================================= */
 
 .checkout-form label {
   font-size: 14px;
@@ -59,6 +71,7 @@
 .checkout-form input,
 .checkout-form textarea {
   width: 100%;
+  min-height: 46px;
   padding: 13px 14px;
   border: 1px solid #d1d5db;
   border-radius: 7px;
@@ -82,12 +95,16 @@
   font-family: inherit;
 }
 
-/* Place Order Button */
+/* =================================
+   PLACE ORDER BUTTON
+================================= */
 
 .place-order-btn {
   width: 100%;
+  min-height: 48px;
   margin-top: 18px;
-  padding: 15px;
+  padding: 14px;
+  box-sizing: border-box;
   background: #2563eb;
   color: #ffffff;
   border: none;
@@ -107,7 +124,9 @@
   cursor: not-allowed;
 }
 
-/* Error Message */
+/* =================================
+   ERROR MESSAGE
+================================= */
 
 .checkout-error {
   padding: 12px;
@@ -116,9 +135,12 @@
   border-radius: 7px;
   color: #dc2626;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-/* Order Summary */
+/* =================================
+   ORDER SUMMARY
+================================= */
 
 .checkout-summary {
   position: sticky;
@@ -129,12 +151,15 @@
   margin-bottom: 20px;
 }
 
-/* Checkout Product */
+/* =================================
+   CHECKOUT PRODUCT
+================================= */
 
 .checkout-item {
   display: flex;
   align-items: center;
   gap: 15px;
+  min-width: 0;
   padding: 15px 0;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -147,6 +172,7 @@
   background: #f9fafb;
   border-radius: 8px;
   padding: 5px;
+  box-sizing: border-box;
 }
 
 .checkout-item > div {
@@ -165,6 +191,7 @@
   font-size: 13px;
   margin: 5px 0;
   color: #6b7280;
+  overflow-wrap: anywhere;
 }
 
 .checkout-item p:last-child {
@@ -172,7 +199,9 @@
   font-weight: 700;
 }
 
-/* Total */
+/* =================================
+   TOTAL
+================================= */
 
 .checkout-total {
   display: flex;
@@ -185,20 +214,30 @@
   color: #111827;
 }
 
+.checkout-total span,
 .checkout-total strong {
-  color: #2563eb;
+  overflow-wrap: anywhere;
 }
 
-/* Empty Cart Checkout State */
+.checkout-total strong {
+  color: #2563eb;
+  text-align: right;
+}
+
+/* =================================
+   EMPTY CART CHECKOUT STATE
+================================= */
 
 .checkout-page > h2 {
   text-align: center;
   margin: 50px 0 20px;
   color: #111827;
+  overflow-wrap: anywhere;
 }
 
 .checkout-page > button {
   display: block;
+  min-height: 46px;
   margin: 0 auto;
   padding: 13px 30px;
   background: #2563eb;
@@ -213,7 +252,9 @@
   background: #1d4ed8;
 }
 
-/* Payment Method */
+/* =================================
+   PAYMENT METHOD
+================================= */
 
 .payment-method-options {
   display: flex;
@@ -226,7 +267,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 15px;
+  box-sizing: border-box;
   border: 1px solid #d1d5db;
   border-radius: 10px;
   cursor: pointer;
@@ -242,21 +285,27 @@
 .payment-option input {
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
   accent-color: #2563eb;
   cursor: pointer;
 }
 
 .payment-option span {
+  min-width: 0;
   font-size: 15px;
   font-weight: 500;
   color: #1f2937;
+  overflow-wrap: anywhere;
 }
 
-/* Tablet */
+/* =================================
+   TABLET
+================================= */
 
 @media (max-width: 900px) {
   .checkout-layout {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .checkout-summary {
@@ -264,17 +313,22 @@
   }
 }
 
-/* Mobile */
+/* =================================
+   MOBILE
+================================= */
 
 @media (max-width: 600px) {
   .checkout-page {
+    width: calc(100% - 30px);
     margin: 30px auto;
-    padding: 0 15px;
   }
 
   .checkout-page > h1 {
-    font-size: 27px;
     margin-bottom: 22px;
+  }
+
+  .checkout-layout {
+    gap: 20px;
   }
 
   .checkout-form,
@@ -289,8 +343,12 @@
 
   .checkout-form input,
   .checkout-form textarea {
-    font-size: 14px;
+    font-size: 16px;
     padding: 12px;
+  }
+
+  .checkout-item {
+    gap: 12px;
   }
 
   .checkout-item img {
@@ -305,13 +363,19 @@
   .checkout-total {
     font-size: 17px;
   }
+
+  .payment-option {
+    padding: 13px;
+  }
 }
 
-/* Small Mobile */
+/* =================================
+   SMALL MOBILE
+================================= */
 
 @media (max-width: 380px) {
   .checkout-page {
-    padding: 0 10px;
+    width: calc(100% - 24px);
   }
 
   .checkout-form,
@@ -326,5 +390,89 @@
   .checkout-item img {
     width: 60px;
     height: 65px;
+  }
+
+  .checkout-item h4 {
+    font-size: 13px;
+  }
+
+  .checkout-total {
+    font-size: 16px;
+  }
+
+  .payment-option span {
+    font-size: 14px;
+  }
+}
+
+/* =================================
+   REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-form input,
+  .checkout-form textarea,
+  .place-order-btn,
+  .payment-option {
+    transition: none;
+  }
+}
+
+
+/* =================================
+   FINAL CHECKOUT PAGE POLISH
+================================= */
+
+/* Refined page heading */
+.checkout-page > h1 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Better form focus accessibility */
+.checkout-form input:focus-visible,
+.checkout-form textarea:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Refined product image background */
+.checkout-item img {
+  background: #f8fafc;
+}
+
+/* Highlight selected payment option */
+.payment-option:has(input:checked) {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+/* Better keyboard accessibility */
+.payment-option:has(input:focus-visible) {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.place-order-btn:focus-visible,
+.checkout-page > button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Prevent unnecessary hover effects on touch devices */
+@media (hover: none) {
+  .payment-option:hover {
+    border-color: #d1d5db;
+    background: #ffffff;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .checkout-form input,
+  .checkout-form textarea,
+  .place-order-btn,
+  .payment-option {
+    transition: none !important;
   }
 }

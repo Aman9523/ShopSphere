@@ -1,58 +1,116 @@
 
+/* =================================
+   ADD PRODUCT PAGE
+================================= */
+
 .add-product-page {
-  max-width: 650px;
+  width: 100%;
+  max-width: 750px;
   margin: 40px auto;
   padding: 25px;
+  box-sizing: border-box;
+  background: #f8fafc;
+  min-height: 70vh;
 }
 
 .add-product-page h1 {
-  margin-bottom: 25px;
+  margin: 0 0 25px;
+  color: #1f2937;
+  font-size: 28px;
+  font-weight: 700;
   text-align: center;
 }
+
+/* =================================
+   ADD PRODUCT FORM
+================================= */
 
 .add-product-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 25px;
-  background: white;
+  width: 100%;
+  padding: 30px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
   border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
 
 .add-product-form label {
+  display: block;
+  margin-top: 5px;
+  color: #374151;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .add-product-form input,
 .add-product-form textarea {
+  display: block;
   width: 100%;
+  min-height: 44px;
   padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 15px;
   box-sizing: border-box;
+  color: #1f2937;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.add-product-form input:focus,
+.add-product-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .add-product-form textarea {
-  min-height: 100px;
+  min-height: 110px;
   resize: vertical;
 }
 
+/* =================================
+   SUBMIT BUTTON
+================================= */
+
 .add-product-form button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
   margin-top: 15px;
-  padding: 13px;
+  padding: 12px;
   background: #2563eb;
-  color: white;
+  color: #ffffff;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.add-product-form button:hover:not(:disabled) {
+  background: #1d4ed8;
 }
 
 .add-product-form button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* =================================
+   FORM MESSAGES
+================================= */
+
+.form-error,
+.form-success {
+  margin: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .form-error {
@@ -61,4 +119,44 @@
 
 .form-success {
   color: #16a34a;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 600px) {
+  .add-product-page {
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .add-product-page h1 {
+    font-size: 24px;
+  }
+
+  .add-product-form {
+    padding: 22px 16px;
+    gap: 10px;
+  }
+
+  .add-product-form input,
+  .add-product-form textarea {
+    font-size: 14px;
+  }
+}
+
+/* =================================
+   ACCESSIBILITY
+================================= */
+
+.add-product-form button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-product-form * {
+    transition: none !important;
+  }
 }

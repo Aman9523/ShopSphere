@@ -125,3 +125,199 @@
     font-size: 27px;
   }
 }
+
+
+/* =================================
+   DEMO PAYMENT - RESPONSIVE REFINEMENTS
+================================= */
+
+.demo-payment-page,
+.demo-payment-page * {
+  box-sizing: border-box;
+}
+
+.demo-payment-page {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.demo-payment-card {
+  min-width: 0;
+}
+
+.demo-payment-details,
+.demo-payment-details p {
+  overflow-wrap: anywhere;
+}
+
+.demo-payment-actions button,
+.demo-cancel-btn,
+.demo-payment-page > button {
+  min-height: 46px;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .demo-payment-page {
+    min-height: 70vh;
+    padding: 30px 18px;
+  }
+
+  .demo-payment-card {
+    max-width: 500px;
+    padding: 30px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .demo-payment-page {
+    min-height: 70vh;
+    padding: 22px 12px;
+  }
+
+  .demo-payment-card {
+    padding: 22px 17px;
+    border-radius: 12px;
+  }
+
+  .demo-payment-card h1 {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .demo-payment-notice {
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 11px;
+  }
+
+  .demo-payment-details {
+    padding: 15px;
+  }
+
+  .demo-payment-details p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .demo-payment-details h2 {
+    font-size: 27px;
+    overflow-wrap: anywhere;
+  }
+
+  .demo-payment-actions {
+    gap: 10px;
+  }
+
+  .demo-payment-actions button,
+  .demo-cancel-btn {
+    padding: 13px;
+    font-size: 14px;
+  }
+
+  .demo-payment-error {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 350px) {
+  .demo-payment-page {
+    padding: 18px 9px;
+  }
+
+  .demo-payment-card {
+    padding: 19px 13px;
+  }
+
+  .demo-payment-card h1 {
+    font-size: 20px;
+  }
+
+  .demo-payment-details {
+    padding: 12px;
+  }
+
+  .demo-payment-details h2 {
+    font-size: 24px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .demo-payment-page *,
+  .demo-payment-page *::before,
+  .demo-payment-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* =================================
+   FINAL DEMO PAYMENT POLISH
+================================= */
+
+/* Card appearance */
+.demo-payment-card {
+  border: 1px solid #e5e7eb;
+}
+
+.demo-payment-card h1 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Payment notice */
+.demo-payment-notice {
+  line-height: 1.6;
+}
+
+/* Payment details */
+.demo-payment-details h2 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Button focus accessibility */
+.demo-payment-actions button:focus-visible,
+.demo-cancel-btn:focus-visible,
+.demo-payment-page > button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Button interactions */
+.demo-payment-actions button:active:not(:disabled),
+.demo-cancel-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+/* Touch devices */
+@media (hover: none) {
+  .demo-success-btn:hover {
+    background: #16a34a;
+  }
+
+  .demo-failure-btn:hover {
+    background: #dc2626;
+  }
+
+  .demo-cancel-btn:hover {
+    background: #e5e7eb;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .demo-payment-actions button,
+  .demo-cancel-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
