@@ -450,3 +450,45 @@
     transform: none !important;
   }
 }
+
+
+/* Fix cart quantity buttons and icons */
+
+.quantity-controls button {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.quantity-controls button svg {
+  width: 16px;
+  height: 16px;
+  stroke: #1e293b !important;
+  stroke-width: 2.5;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .quantity-controls button {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .quantity-controls button svg {
+    stroke: #1e293b !important;
+  }
+}

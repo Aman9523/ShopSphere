@@ -260,3 +260,35 @@
     transform: none !important;
   }
 }
+
+
+/* Fix input appearance on mobile */
+
+.auth-form input {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b;
+  color-scheme: light;
+  border: 1px solid #cbd5e1;
+  box-sizing: border-box;
+}
+
+/* Prevent dark autofill backgrounds */
+
+.auth-form input:-webkit-autofill,
+.auth-form input:-webkit-autofill:hover,
+.auth-form input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #1e293b !important;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+
+/* Mobile input appearance */
+
+@media (max-width: 480px) {
+  .auth-form input {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    -webkit-text-fill-color: #1e293b;
+  }
+}
