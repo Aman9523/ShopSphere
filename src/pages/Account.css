@@ -301,3 +301,37 @@
     background: #2563eb;
   }
 }
+
+
+/* Fix long email display on mobile */
+
+.account-details p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.account-details p strong {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.account-details p:not(strong) {
+  overflow-wrap: anywhere;
+}
+
+.account-details {
+  min-width: 0;
+}
+
+.account-card {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .account-details p {
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+}
