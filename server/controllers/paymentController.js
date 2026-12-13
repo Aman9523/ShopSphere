@@ -2,6 +2,10 @@
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import logActivity from "../utils/activityLogger.js";
+import createAdminNotification from "../utils/notificationLogger.js";
+import createCustomerNotification from "../utils/customerNotificationLogger.js";
+
 
 export const processDemoPayment = async (req, res) => {
   let session;
@@ -62,6 +66,11 @@ export const processDemoPayment = async (req, res) => {
       if (outcome === "success") {
         order.paymentStatus = "Paid";
       } else {
+        if (order.stockRestored) {
+          const error = new Error("Order stock has already been restored");
+          error.statusCode = 400;
+          throw error;
+        }
         for (const item of order.orderItems) {
           const product = await Product.findById(item.product)
             .session(session);
@@ -86,6 +95,49 @@ export const processDemoPayment = async (req, res) => {
       await order.save({ session });
       updatedOrder = order;
     });
+    // Send customer payment notification
+    try {
+      await createCustomerNotification({
+        recipient: updatedOrder.user,
+        title: "Demo Payment Updated",
+        message: `Your demo payment for order #${updatedOrder._id
+          .toString()
+          .slice(-8)
+          .toUpperCase()} is ${updatedOrder.paymentStatus}.`,
+        type: "PAYMENT_STATUS_UPDATED",
+        relatedOrder: updatedOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Customer payment notification failed:", notificationError);
+    }
+
+    // Record payment activity
+    try {
+      await logActivity({
+        action: "PAYMENT_STATUS_UPDATED",
+        message: `Demo payment ${updatedOrder.paymentStatus}`,
+        relatedUser: updatedOrder.user,
+        relatedOrder: updatedOrder._id,
+        metadata: {
+          paymentStatus: updatedOrder.paymentStatus,
+          totalPrice: updatedOrder.totalPrice,
+          paymentMethod: updatedOrder.paymentMethod,
+        },
+      });
+    } catch (activityError) {
+      console.error("Demo payment activity logging failed:", activityError);
+    }
+    // Notify admins about demo payment status
+    try {
+      await createAdminNotification({
+        title: "Demo Payment Updated",
+        message: `An order's demo payment status is now ${updatedOrder.paymentStatus}.`,
+        type: "PAYMENT_STATUS_UPDATED",
+        relatedOrder: updatedOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Admin payment notification failed:", notificationError);
+    }
 
     return res.status(200).json({
       message:

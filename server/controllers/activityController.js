@@ -1,4 +1,4 @@
-
+import mongoose from "mongoose";
 import Activity from "../models/Activity.js";
 import User from "../models/User.js";
 // @desc Get recent admin activities
@@ -34,6 +34,13 @@ export const getAdminActivities = async (req, res) => {
 export const getCustomerActivities = async (req, res) => {
   try {
     const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid customer ID.",
+      });
+    }
 
     const customer = await User.findOne({
       _id: id,

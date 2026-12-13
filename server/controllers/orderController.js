@@ -241,6 +241,7 @@ export const createOrder = async (req, res) => {
     return res.status(201).json(createdOrder);
 
   } catch (error) {
+    console.error("Create order error:", error);
     const isValidationError = error.name === "ValidationError";
 
     const statusCode =
@@ -705,6 +706,7 @@ export const deleteOrder = async (req, res) => {
       // Delivered and shipped orders are not returned to inventory.
       const shouldRestoreStock =
         !order.stockRestored &&
+        order.paymentStatus !== "Refunded" &&
         !["Shipped", "Delivered"].includes(order.orderStatus);
 
       if (shouldRestoreStock) {
@@ -1099,6 +1101,16 @@ export const updatePaymentStatus = async (req, res) => {
     if (!order) {
       return res.status(404).json({
         message: "Order not found",
+      });
+    }
+
+    // Prevent manually marking demo payments as paid
+    if (
+      order.paymentMethod === "Demo Online Payment" &&
+      paymentStatus === "Paid"
+    ) {
+      return res.status(400).json({
+        message: "Demo payments cannot be marked as paid manually.",
       });
     }
 
