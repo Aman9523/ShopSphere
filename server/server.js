@@ -22,6 +22,7 @@ import {
   notFound,
   errorHandler,
 } from "./middleware/errorMiddleware.js";
+import { apiLimiter } from "./middleware/rateLimiter.js";
 
 dotenv.config();
 
@@ -132,6 +133,9 @@ io.on("connection", (socket) => {
 // Request body size limits
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+
+// Global API rate limiting
+app.use("/api", apiLimiter);
 
 // API Routes
 app.use("/api/auth", authRoutes);
