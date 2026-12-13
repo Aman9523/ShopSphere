@@ -18,17 +18,31 @@ import { initializeSocket } from "./utils/socket.js";
 import jwt from "jsonwebtoken";
 import User from "./models/User.js";
 
+import {
+  notFound,
+  errorHandler,
+} from "./middleware/errorMiddleware.js";
+
 dotenv.config();
 
 const app = express();
 const httpServer = createServer(app);
 
+// Trust Render's reverse proxy
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(helmet());
 
 // CORS configuration
 const allowedOrigins = [
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
+  ...(process.env.NODE_ENV !== "production"
+    ? [
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+    ]
+    : []),
   process.env.CLIENT_URL,
 ].filter(Boolean);
 
@@ -75,13 +89,13 @@ io.use(async (socket, next) => {
 
     const user = await User.findById(decoded.id).select("-password");
 
-    if (!user || !user.isActive) {
-  return next(new Error("User account is unavailable"));
-}
+    if (!user || user.isActive === false) {
+      return next(new Error("User account is unavailable"));
+    }
 
-if (!["admin", "user"].includes(user.role)) {
-  return next(new Error("Unauthorized role"));
-}
+    if (!["admin", "user"].includes(user.role)) {
+      return next(new Error("Unauthorized role"));
+    }
 
     socket.user = user;
 
@@ -114,9 +128,10 @@ io.on("connection", (socket) => {
   });
 });
 
+
 // Request body size limits
-app.use(express.json({ limit: "10kb" }));
-app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
 // API Routes
 app.use("/api/auth", authRoutes);
@@ -130,6 +145,12 @@ app.use("/api/notifications", notificationRoutes);
 app.get("/", (req, res) => {
   res.send("ShopSphere API is running!");
 });
+
+// Handle unknown routes
+app.use(notFound);
+
+// Centralized error handling
+app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5000;
