@@ -36,6 +36,12 @@ export const registerUser = async (req, res) => {
       });
     }
 
+    if (Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({
+        message: "Password cannot exceed 72 bytes",
+      });
+    }
+
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -53,21 +59,30 @@ export const registerUser = async (req, res) => {
     });
 
     // Notify admins about new customer registration
-    await createAdminNotification({
-      title: "New Customer Registration",
-      message: `${user.name} registered a new account.`,
-      type: "USER_REGISTERED",
-    });
+    // Notify admins without interrupting registration
+    try {
+      await createAdminNotification({
+        title: "New Customer Registration",
+        message: `${user.name} registered a new account.`,
+        type: "USER_REGISTERED",
+      });
+    } catch (error) {
+      console.error("Admin notification failed:", error.message);
+    }
 
-    // Record new customer registration
-    await logActivity({
-      action: "USER_REGISTERED",
-      message: `${user.name} registered a new account`,
-      relatedUser: user._id,
-      metadata: {
-        email: user.email,
-      },
-    });
+    // Record activity without interrupting registration
+    try {
+      await logActivity({
+        action: "USER_REGISTERED",
+        message: `${user.name} registered a new account`,
+        relatedUser: user._id,
+        metadata: {
+          email: user.email,
+        },
+      });
+    } catch (error) {
+      console.error("Registration activity logging failed:", error.message);
+    }
 
     res.status(201).json({
       message: "Registration successful",

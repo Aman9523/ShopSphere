@@ -8,9 +8,10 @@ import createCustomerNotification from "../utils/customerNotificationLogger.js";
 
 // Create a new order using MongoDB transaction
 export const createOrder = async (req, res) => {
-  const session = await mongoose.startSession();
+  let session;
 
   try {
+    session = await mongoose.startSession();
     let createdOrder;
 
     await session.withTransaction(async () => {
@@ -19,6 +20,54 @@ export const createOrder = async (req, res) => {
         shippingAddress,
         paymentMethod,
       } = req.body;
+
+      // Validate shipping address
+      if (
+        !shippingAddress ||
+        typeof shippingAddress !== "object" ||
+        Array.isArray(shippingAddress)
+      ) {
+        const error = new Error("A valid shipping address is required");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const requiredAddressFields = [
+        "fullName",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "state",
+        "postalCode",
+      ];
+
+      const addressFieldLimits = {
+        fullName: 100,
+        email: 254,
+        phone: 20,
+        address: 200,
+        city: 100,
+        state: 100,
+        postalCode: 12,
+      };
+
+      for (const field of requiredAddressFields) {
+        const value = shippingAddress[field];
+
+        if (typeof value !== "string" || !value.trim()) {
+          const error = new Error(`Valid ${field} is required`);
+          error.statusCode = 400;
+          throw error;
+        }
+
+        if (value.trim().length > addressFieldLimits[field]) {
+          const error = new Error(`${field} exceeds the maximum allowed length`);
+          error.statusCode = 400;
+          throw error;
+        }
+      }
+
 
       const allowedPaymentMethods = [
         "Cash on Delivery",
@@ -40,10 +89,45 @@ export const createOrder = async (req, res) => {
         throw error;
       }
 
+      if (orderItems.length > 50) {
+        const error = new Error("An order cannot contain more than 50 items");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      // Validate order item structure
+      for (const item of orderItems) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          const error = new Error("Invalid order item");
+          error.statusCode = 400;
+          throw error;
+        }
+
+        if (!item.product) {
+          const error = new Error("Product ID is required");
+          error.statusCode = 400;
+          throw error;
+        }
+      }
+
+      // Check for duplicate products
+      const productIds = orderItems.map((item) => String(item.product));
+
+      if (new Set(productIds).size !== productIds.length) {
+        const error = new Error("Duplicate products are not allowed in an order");
+        error.statusCode = 400;
+        throw error;
+      }
+
       const verifiedItems = [];
       let totalPrice = 0;
 
       for (const item of orderItems) {
+        if (!mongoose.isValidObjectId(item.product)) {
+          const error = new Error("Invalid product ID");
+          error.statusCode = 400;
+          throw error;
+        }
         const product = await Product.findById(item.product).session(session);
 
         if (!product) {
@@ -52,10 +136,17 @@ export const createOrder = async (req, res) => {
           throw error;
         }
 
-        const quantity = Number(item.quantity);
+        const quantity = item.quantity;
 
-        if (!Number.isInteger(quantity) || quantity < 1) {
-          const error = new Error("Invalid product quantity");
+        if (
+          typeof quantity !== "number" ||
+          !Number.isSafeInteger(quantity) ||
+          quantity < 1 ||
+          quantity > 100
+        ) {
+          const error = new Error(
+            "Product quantity must be a whole number between 1 and 100"
+          );
           error.statusCode = 400;
           throw error;
         }
@@ -92,7 +183,11 @@ export const createOrder = async (req, res) => {
 
         totalPrice += product.price * quantity;
       }
-
+      if (!Number.isFinite(totalPrice) || totalPrice > 100000000) {
+        const error = new Error("Order total exceeds the maximum allowed amount.");
+        error.statusCode = 400;
+        throw error;
+      }
       const orders = await Order.create(
         [
           {
@@ -116,55 +211,83 @@ export const createOrder = async (req, res) => {
     });
 
     // Record activity after successful order creation
-    await logActivity({
-      action: "ORDER_PLACED",
-      message: `${req.user.name || "A customer"} placed a new order`,
-      relatedUser: req.user._id,
-      relatedOrder: createdOrder._id,
-      metadata: {
-        totalPrice: createdOrder.totalPrice,
-        paymentMethod: createdOrder.paymentMethod,
-      },
-    });
+    try {
+      await logActivity({
+        action: "ORDER_PLACED",
+        message: `${req.user.name || "A customer"} placed a new order`,
+        relatedUser: req.user._id,
+        relatedOrder: createdOrder._id,
+        metadata: {
+          totalPrice: createdOrder.totalPrice,
+          paymentMethod: createdOrder.paymentMethod,
+        },
+      });
+    } catch (activityError) {
+      console.error("Order activity logging failed:", activityError);
+    }
 
     // Notify admins about the new order
-    await createAdminNotification({
-      title: "New Order Received",
-      message: `${req.user.name || "A customer"} placed a new order worth ₹${createdOrder.totalPrice}.`,
-      type: "ORDER_PLACED",
-      relatedOrder: createdOrder._id,
-    });
+    try {
+      await createAdminNotification({
+        title: "New Order Received",
+        message: `${req.user.name || "A customer"} placed a new order worth ₹${createdOrder.totalPrice}.`,
+        type: "ORDER_PLACED",
+        relatedOrder: createdOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Order notification failed:", notificationError);
+    }
+
     return res.status(201).json(createdOrder);
 
   } catch (error) {
-    console.error("Order creation failed:", error);
+    const isValidationError = error.name === "ValidationError";
 
-    return res.status(error.statusCode || 500).json({
-      message: error.statusCode
-        ? error.message
-        : "Unable to create order. Please try again.",
+    const statusCode =
+      error.statusCode || (isValidationError ? 400 : 500);
+
+    return res.status(statusCode).json({
+      message:
+        statusCode < 500
+          ? error.message
+          : "Unable to create order. Please try again.",
     });
-
   } finally {
-    await session.endSession();
+    if (session) {
+      try {
+        await session.endSession();
+      } catch (sessionError) {
+        console.error("MongoDB session cleanup failed:", sessionError);
+      }
+    }
   }
 };
 
 
 
-// Get logged-in user's orders
+
+// @desc Get logged-in user's orders
+// @route GET /api/orders/myorders
+// @access Customer
+
 export const getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({
       user: req.user._id,
-    }).populate("orderItems.product", "name image");
+    })
+      .populate("orderItems.product", "name image")
+      .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
+      success: true,
       orders,
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
+    console.error("Get customer orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve your orders. Please try again.",
     });
   }
 };
@@ -175,10 +298,20 @@ export const getMyOrders = async (req, res) => {
 // @access Customer
 
 export const cancelMyOrder = async (req, res) => {
-  const session = await mongoose.startSession();
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
+  let session;
 
   try {
-    const reason = req.body.reason?.trim();
+    session = await mongoose.startSession();
+    const reason =
+      typeof req.body?.reason === "string"
+        ? req.body.reason.trim()
+        : "";
 
     if (!reason) {
       return res.status(400).json({
@@ -250,23 +383,33 @@ export const cancelMyOrder = async (req, res) => {
       cancelledOrder = order;
     });
 
-    await logActivity({
-      action: "ORDER_STATUS_UPDATED",
-      message: "Customer cancelled an order",
-      relatedUser: req.user._id,
-      relatedOrder: cancelledOrder._id,
-      metadata: {
-        orderStatus: "Cancelled",
-        cancellationReason: reason,
-      },
-    });
+    // Record activity after successful cancellation
+    try {
+      await logActivity({
+        action: "ORDER_STATUS_UPDATED",
+        message: "Customer cancelled an order",
+        relatedUser: req.user._id,
+        relatedOrder: cancelledOrder._id,
+        metadata: {
+          orderStatus: "Cancelled",
+          cancellationReason: reason,
+        },
+      });
+    } catch (activityError) {
+      console.error("Cancellation activity logging failed:", activityError);
+    }
 
-    await createAdminNotification({
-      title: "Order Cancelled",
-      message: `${req.user.name || "A customer"} cancelled an order.`,
-      type: "ORDER_STATUS_UPDATED",
-      relatedOrder: cancelledOrder._id,
-    });
+    // Notify admins about the cancellation
+    try {
+      await createAdminNotification({
+        title: "Order Cancelled",
+        message: `${req.user.name || "A customer"} cancelled an order.`,
+        type: "ORDER_STATUS_UPDATED",
+        relatedOrder: cancelledOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Cancellation notification failed:", notificationError);
+    }
 
     return res.status(200).json({
       message: "Order cancelled successfully.",
@@ -283,7 +426,13 @@ export const cancelMyOrder = async (req, res) => {
     });
 
   } finally {
-    await session.endSession();
+    if (session) {
+      try {
+        await session.endSession();
+      } catch (sessionError) {
+        console.error("MongoDB session cleanup failed:", sessionError);
+      }
+    }
   }
 };
 
@@ -298,8 +447,11 @@ export const getAllOrders = async (req, res) => {
       orders,
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
+    console.error("Get all orders error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve orders. Please try again.",
     });
   }
 };
@@ -307,9 +459,16 @@ export const getAllOrders = async (req, res) => {
 // Update order status (Admin)
 // Update order status (Admin)
 export const updateOrderStatus = async (req, res) => {
-  const session = await mongoose.startSession();
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
+  let session;
 
   try {
+    session = await mongoose.startSession();
     const { orderStatus } = req.body;
 
     const allowedStatuses = [
@@ -325,7 +484,19 @@ export const updateOrderStatus = async (req, res) => {
         message: "Invalid order status",
       });
     }
-
+    if (
+      orderStatus === "Cancelled" &&
+      req.body?.reason !== undefined &&
+      (
+        typeof req.body.reason !== "string" ||
+        req.body.reason.trim().length > 500
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Cancellation reason must be a string of at most 500 characters.",
+      });
+    }
     let updatedOrder;
     let previousOrderStatus;
     await session.withTransaction(async () => {
@@ -409,7 +580,10 @@ export const updateOrderStatus = async (req, res) => {
       ) {
         order.cancellationDetails = {
           cancelledBy: "Admin",
-          reason: req.body.reason?.trim() || "Cancelled by admin",
+          reason:
+            typeof req.body?.reason === "string" && req.body.reason.trim()
+              ? req.body.reason.trim()
+              : "Cancelled by admin",
           cancelledAt: new Date(),
         };
       }
@@ -431,27 +605,53 @@ export const updateOrderStatus = async (req, res) => {
       updatedOrder = order;
 
     });
-    if (previousOrderStatus !== updatedOrder.orderStatus) {
-      await logActivity({
-        action: "ORDER_STATUS_UPDATED",
-        message: `Order status changed to ${updatedOrder.orderStatus}`,
-        relatedUser: updatedOrder.user,
-        relatedOrder: updatedOrder._id,
-        metadata: {
-          orderStatus: updatedOrder.orderStatus,
-          totalPrice: updatedOrder.totalPrice,
-        },
-      });
-    }
 
-    // Notify admins about order status changes
+    // Record activity after a successful status change
     if (previousOrderStatus !== updatedOrder.orderStatus) {
-      await createAdminNotification({
-        title: "Order Status Updated",
-        message: `An order status has changed to ${updatedOrder.orderStatus}.`,
-        type: "ORDER_STATUS_UPDATED",
-        relatedOrder: updatedOrder._id,
-      });
+      try {
+        await createCustomerNotification({
+          recipient: updatedOrder.user,
+          title: "Order Status Updated",
+          message: `Your order #${updatedOrder._id
+            .toString()
+            .slice(-8)
+            .toUpperCase()} is now ${updatedOrder.orderStatus}.`,
+          type: "ORDER_STATUS_UPDATED",
+          relatedOrder: updatedOrder._id,
+        });
+      } catch (notificationError) {
+        console.error(
+          "Customer order status notification failed:",
+          notificationError
+        );
+      }
+
+      try {
+        await logActivity({
+          action: "ORDER_STATUS_UPDATED",
+          message: `Order status changed to ${updatedOrder.orderStatus}`,
+          relatedUser: updatedOrder.user,
+          relatedOrder: updatedOrder._id,
+          metadata: {
+            orderStatus: updatedOrder.orderStatus,
+            totalPrice: updatedOrder.totalPrice,
+          },
+        });
+      } catch (activityError) {
+        console.error("Order status activity logging failed:", activityError);
+      }
+
+      // Notify admins about the order status change
+      try {
+        await createAdminNotification({
+          title: "Order Status Updated",
+          message: `An order status has changed to ${updatedOrder.orderStatus}.`,
+          type: "ORDER_STATUS_UPDATED",
+          relatedOrder: updatedOrder._id,
+        });
+      } catch (notificationError) {
+        console.error("Order status notification failed:", notificationError);
+      }
     }
 
     return res.status(200).json({
@@ -469,16 +669,29 @@ export const updateOrderStatus = async (req, res) => {
     });
 
   } finally {
-    await session.endSession();
+    if (session) {
+      try {
+        await session.endSession();
+      } catch (sessionError) {
+        console.error("MongoDB session cleanup failed:", sessionError);
+      }
+    }
   }
 };
 
 // Delete order (Admin)
 // Delete order (Admin) with stock restoration
 export const deleteOrder = async (req, res) => {
-  const session = await mongoose.startSession();
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
+  let session;
 
   try {
+    session = await mongoose.startSession();
     await session.withTransaction(async () => {
       const order = await Order.findById(req.params.id).session(session);
 
@@ -531,7 +744,13 @@ export const deleteOrder = async (req, res) => {
     });
 
   } finally {
-    await session.endSession();
+    if (session) {
+      try {
+        await session.endSession();
+      } catch (sessionError) {
+        console.error("MongoDB session cleanup failed:", sessionError);
+      }
+    }
   }
 };
 
@@ -852,11 +1071,18 @@ export const getTopSellingProducts = async (req, res) => {
 };
 
 
+
 // @desc Update payment status (Admin)
 // @route PUT /api/orders/:id/payment
 // @access Admin
 
 export const updatePaymentStatus = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
   try {
     const { paymentStatus } = req.body;
 
@@ -876,36 +1102,70 @@ export const updatePaymentStatus = async (req, res) => {
       });
     }
 
+    // Prevent cancelled orders from being marked as paid
     if (order.orderStatus === "Cancelled" && paymentStatus === "Paid") {
       return res.status(400).json({
         message: "Cancelled orders cannot be marked as paid",
       });
     }
+
     const previousPaymentStatus = order.paymentStatus;
-    order.paymentStatus = paymentStatus;
-    await order.save();
-    // Record payment status activity only when status changes
-    if (previousPaymentStatus !== order.paymentStatus) {
-      await logActivity({
-        action: "PAYMENT_STATUS_UPDATED",
-        message: `Payment status changed to ${order.paymentStatus}`,
-        relatedUser: order.user,
-        relatedOrder: order._id,
-        metadata: {
-          paymentStatus: order.paymentStatus,
-          totalPrice: order.totalPrice,
-        },
+
+    // Prevent changing an already paid order to another status
+    if (previousPaymentStatus === "Paid" && paymentStatus !== "Paid") {
+      return res.status(400).json({
+        message: "Paid orders cannot be changed to another payment status",
       });
     }
 
-    // Notify admins about payment status changes
+    order.paymentStatus = paymentStatus;
+    await order.save();
+
+    // Record activity only when payment status changes
     if (previousPaymentStatus !== order.paymentStatus) {
-      await createAdminNotification({
-        title: "Payment Status Updated",
-        message: `An order payment status has changed to ${order.paymentStatus}.`,
-        type: "PAYMENT_STATUS_UPDATED",
-        relatedOrder: order._id,
-      });
+      try {
+        await createCustomerNotification({
+          recipient: order.user,
+          title: "Payment Status Updated",
+          message: `Your payment for order #${order._id
+            .toString()
+            .slice(-8)
+            .toUpperCase()} is now ${order.paymentStatus}.`,
+          type: "PAYMENT_STATUS_UPDATED",
+          relatedOrder: order._id,
+        });
+      } catch (notificationError) {
+        console.error(
+          "Customer payment notification failed:",
+          notificationError
+        );
+      }
+      try {
+        await logActivity({
+          action: "PAYMENT_STATUS_UPDATED",
+          message: `Payment status changed to ${order.paymentStatus}`,
+          relatedUser: order.user,
+          relatedOrder: order._id,
+          metadata: {
+            paymentStatus: order.paymentStatus,
+            totalPrice: order.totalPrice,
+          },
+        });
+      } catch (activityError) {
+        console.error("Payment activity logging failed:", activityError);
+      }
+
+      // Notify admins about payment status changes
+      try {
+        await createAdminNotification({
+          title: "Payment Status Updated",
+          message: `An order payment status has changed to ${order.paymentStatus}.`,
+          type: "PAYMENT_STATUS_UPDATED",
+          relatedOrder: order._id,
+        });
+      } catch (notificationError) {
+        console.error("Payment notification failed:", notificationError);
+      }
     }
 
     return res.status(200).json({
@@ -1115,8 +1375,10 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
       Order.aggregate([
         {
           $match: {
+            orderStatus: "Delivered",
             shippedAt: { $ne: null, $exists: true },
             deliveredAt: { $ne: null, $exists: true },
+            expectedDeliveryDate: { $ne: null, $exists: true },
           },
         },
         {
@@ -1183,7 +1445,9 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
       Order.aggregate([
         {
           $match: {
+            orderStatus: "Delivered",
             deliveredAt: { $ne: null, $exists: true },
+            expectedDeliveryDate: { $ne: null, $exists: true },
           },
         },
         {
@@ -1579,99 +1843,148 @@ export const getReturnRefundAnalytics = async (req, res) => {
 };
 
 
+
 // @desc Submit a customer return request
 // @route POST /api/orders/:id/return
 // @access Customer
 
 export const requestReturn = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
   try {
     const { reason } = req.body;
 
-    if (!reason || !reason.trim()) {
+    if (typeof reason !== "string" || !reason.trim()) {
       return res.status(400).json({
         success: false,
         message: "Please provide a return reason.",
       });
     }
 
-    if (reason.trim().length > 500) {
+    const trimmedReason = reason.trim();
+
+    if (trimmedReason.length > 500) {
       return res.status(400).json({
         success: false,
         message: "Return reason cannot exceed 500 characters.",
       });
     }
 
-    const order = await Order.findOne({
-      _id: req.params.id,
-      user: req.user._id,
-    });
+    const now = new Date();
+    const returnWindowStart = new Date(
+      now.getTime() - 7 * 24 * 60 * 60 * 1000
+    );
 
+    // Atomically create the return request only if eligible
+    // and no previous return request exists.
+    let order = await Order.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user._id,
+        orderStatus: "Delivered",
+        deliveredAt: {
+          $ne: null,
+          $gte: returnWindowStart,
+          $lte: now,
+        },
+        "returnDetails.status": { $in: ["Not Requested", null] },
+      },
+      {
+        $set: {
+          returnDetails: {
+            status: "Requested",
+            reason: trimmedReason,
+            requestedAt: now,
+            processedAt: null,
+            refundedAt: null,
+            refundAmount: 0,
+          },
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    // If the atomic update failed, determine the reason.
     if (!order) {
-      return res.status(404).json({
-        success: false,
-        message: "Order not found.",
+      const existingOrder = await Order.findOne({
+        _id: req.params.id,
+        user: req.user._id,
       });
-    }
 
-    if (order.orderStatus !== "Delivered" || !order.deliveredAt) {
-      return res.status(400).json({
-        success: false,
-        message: "Only delivered orders are eligible for returns.",
-      });
-    }
+      if (!existingOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Order not found.",
+        });
+      }
 
-    const returnDeadline =
-      new Date(order.deliveredAt).getTime() +
-      7 * 24 * 60 * 60 * 1000;
+      if (
+        existingOrder.orderStatus !== "Delivered" ||
+        !existingOrder.deliveredAt
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Only delivered orders are eligible for returns.",
+        });
+      }
 
-    if (Date.now() > returnDeadline) {
-      return res.status(400).json({
-        success: false,
-        message: "The 7-day return window has expired.",
-      });
-    }
+      const returnDeadline =
+        new Date(existingOrder.deliveredAt).getTime() +
+        7 * 24 * 60 * 60 * 1000;
 
-    if (
-      order.returnDetails?.status &&
-      order.returnDetails.status !== "Not Requested"
-    ) {
+      if (Date.now() > returnDeadline) {
+        return res.status(400).json({
+          success: false,
+          message: "The 7-day return window has expired.",
+        });
+      }
+
       return res.status(400).json({
         success: false,
         message: "A return request has already been submitted for this order.",
       });
     }
 
-    order.returnDetails = {
-      status: "Requested",
-      reason: reason.trim(),
-      requestedAt: new Date(),
-      processedAt: null,
-      refundedAt: null,
-      refundAmount: 0,
-    };
+    // Record activity without affecting the successful return request.
+    try {
+      await logActivity({
+        action: "RETURN_REQUESTED",
+        message: `Customer requested a return for order #${order._id
+          .toString()
+          .slice(-8)
+          .toUpperCase()}`,
+        relatedUser: order.user,
+        relatedOrder: order._id,
+        metadata: {
+          reason: order.returnDetails.reason,
+          returnStatus: "Requested",
+        },
+      });
+    } catch (activityError) {
+      console.error("Return activity logging failed:", activityError);
+    }
 
-    await order.save();
-
-
-    // Log return request activity
-    await logActivity({
-      action: "RETURN_REQUESTED",
-      message: `Customer requested a return for order #${order._id.toString().slice(-8).toUpperCase()}`,
-      relatedUser: order.user,
-      relatedOrder: order._id,
-      metadata: {
-        reason: order.returnDetails.reason,
-        returnStatus: "Requested",
-      },
-    });
-
-    // Notify all admins
-    await createAdminNotification({
-      title: "New Return Request",
-      message: `A customer has requested a return for order #${order._id.toString().slice(-8).toUpperCase()}.`,
-      type: "RETURN_REQUESTED",
-      relatedOrder: order._id,
-    });
+    // Notify admins without affecting the successful return request.
+    try {
+      await createAdminNotification({
+        title: "New Return Request",
+        message: `A customer has requested a return for order #${order._id
+          .toString()
+          .slice(-8)
+          .toUpperCase()}.`,
+        type: "RETURN_REQUESTED",
+        relatedOrder: order._id,
+      });
+    } catch (notificationError) {
+      console.error("Return notification failed:", notificationError);
+    }
 
     return res.status(201).json({
       success: true,
@@ -1687,6 +2000,7 @@ export const requestReturn = async (req, res) => {
     });
   }
 };
+
 
 // @desc Get all customer return requests
 // @route GET /api/orders/admin/returns
@@ -1717,11 +2031,18 @@ export const getAdminReturnRequests = async (req, res) => {
   }
 };
 
+
 // @desc Approve or reject a customer return request
 // @route PUT /api/orders/admin/returns/:id
 // @access Admin
 
 export const updateReturnRequest = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
   try {
     const { status, adminNote } = req.body;
 
@@ -1742,71 +2063,110 @@ export const updateReturnRequest = async (req, res) => {
       });
     }
 
-    const order = await Order.findById(req.params.id);
+    const trimmedAdminNote = adminNote?.trim() || "";
+
+    // Atomically process only a pending return request.
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        "returnDetails.status": "Requested",
+      },
+      {
+        $set: {
+          "returnDetails.status": status,
+          "returnDetails.adminNote": trimmedAdminNote,
+          "returnDetails.processedAt": new Date(),
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
 
     if (!order) {
-      return res.status(404).json({
-        success: false,
-        message: "Order not found.",
-      });
-    }
+      const existingOrder = await Order.findById(req.params.id);
 
-    if (order.returnDetails?.status !== "Requested") {
+      if (!existingOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Order not found.",
+        });
+      }
+
       return res.status(400).json({
         success: false,
         message: "Only pending return requests can be processed.",
       });
     }
 
-    order.returnDetails.status = status;
-    order.returnDetails.adminNote = adminNote?.trim() || "";
-    order.returnDetails.processedAt = new Date();
+    const orderReference = order._id
+      .toString()
+      .slice(-8)
+      .toUpperCase();
 
-    await order.save();
+    // Record the return decision activity.
+    try {
+      await logActivity({
+        action:
+          status === "Approved"
+            ? "RETURN_APPROVED"
+            : "RETURN_REJECTED",
+        message: `Return request ${status.toLowerCase()} for order #${orderReference}`,
+        relatedUser: order.user,
+        relatedOrder: order._id,
+        metadata: {
+          returnStatus: status,
+          adminNote: trimmedAdminNote,
+        },
+      });
+    } catch (activityError) {
+      console.error("Return decision activity logging failed:", activityError);
+    }
 
-    // Log return decision activity
-    await logActivity({
-      action:
-        status === "Approved"
-          ? "RETURN_APPROVED"
-          : "RETURN_REJECTED",
-      message: `Return request ${status.toLowerCase()} for order #${order._id.toString().slice(-8).toUpperCase()}`,
-      relatedUser: order.user,
-      relatedOrder: order._id,
-      metadata: {
-        returnStatus: status,
-        adminNote: order.returnDetails.adminNote,
-      },
-    });
-
-        // Notify customer about the return decision
-    await createCustomerNotification({
-      recipient: order.user,
-      title:
-        status === "Approved"
-          ? "Return Request Approved"
-          : "Return Request Rejected",
-      message:
-        status === "Approved"
-          ? `Your return request for order #${order._id
-              .toString()
-              .slice(-8)
-              .toUpperCase()} has been approved.`
-          : `Your return request for order #${order._id
-              .toString()
-              .slice(-8)
-              .toUpperCase()} has been rejected.${
-              order.returnDetails.adminNote
-                ? ` Admin note: ${order.returnDetails.adminNote}`
-                : ""
+    // Notify the customer about the return decision.
+    try {
+      await createCustomerNotification({
+        recipient: order.user,
+        title:
+          status === "Approved"
+            ? "Return Request Approved"
+            : "Return Request Rejected",
+        message:
+          status === "Approved"
+            ? `Your return request for order #${orderReference} has been approved.`
+            : `Your return request for order #${orderReference} has been rejected.${trimmedAdminNote
+              ? ` Admin note: ${trimmedAdminNote}`
+              : ""
             }`,
-      type:
-        status === "Approved"
-          ? "RETURN_APPROVED"
-          : "RETURN_REJECTED",
-      relatedOrder: order._id,
-    });
-    
+        type:
+          status === "Approved"
+            ? "RETURN_APPROVED"
+            : "RETURN_REJECTED",
+        relatedOrder: order._id,
+      });
+    } catch (notificationError) {
+      console.error("Customer return notification failed:", notificationError);
+    }
+
+    // Notify admins about the return decision.
+    try {
+      await createAdminNotification({
+        title:
+          status === "Approved"
+            ? "Return Request Approved"
+            : "Return Request Rejected",
+        message: `Return request ${status.toLowerCase()} for order #${orderReference}.`,
+        type:
+          status === "Approved"
+            ? "RETURN_APPROVED"
+            : "RETURN_REJECTED",
+        relatedOrder: order._id,
+      });
+    } catch (notificationError) {
+      console.error("Admin return notification failed:", notificationError);
+    }
+
     return res.status(200).json({
       success: true,
       message: `Return request ${status.toLowerCase()} successfully.`,
@@ -1822,11 +2182,19 @@ export const updateReturnRequest = async (req, res) => {
   }
 };
 
+
+
 // @desc Mark an approved return request as refunded
 // @route PUT /api/orders/admin/returns/:id/refund
 // @access Admin
 
 export const processReturnRefund = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid order ID.",
+    });
+  }
   try {
     const order = await Order.findById(req.params.id);
 
@@ -1860,44 +2228,90 @@ export const processReturnRefund = async (req, res) => {
       });
     }
 
-    order.returnDetails.status = "Refunded";
-    order.returnDetails.refundAmount = refundAmount;
-    order.returnDetails.refundedAt = new Date();
-    order.returnDetails.processedAt = new Date();
+    const refundedAt = new Date();
 
-    await order.save();
-
-    await logActivity({
-      action: "RETURN_REFUNDED",
-      message: `Demo refund of ₹${refundAmount} recorded for order #${order._id
-        .toString()
-        .slice(-8)
-        .toUpperCase()}`,
-      relatedUser: order.user,
-      relatedOrder: order._id,
-      metadata: {
-        returnStatus: "Refunded",
-        refundAmount,
+    // Atomically process the refund only once.
+    const refundedOrder = await Order.findOneAndUpdate(
+      {
+        _id: order._id,
+        paymentStatus: "Paid",
+        "returnDetails.status": "Approved",
+        totalPrice: order.totalPrice,
       },
-    });
+      {
+        $set: {
+          paymentStatus: "Refunded",
+          "returnDetails.status": "Refunded",
+          "returnDetails.refundAmount": refundAmount,
+          "returnDetails.refundedAt": refundedAt,
+          "returnDetails.processedAt": refundedAt,
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
 
-    // Notify customer that the demo refund has been processed
-await createCustomerNotification({
-  recipient: order.user,
-  title: "Refund Processed",
-  message: `Your demo refund of ₹${refundAmount} for order #${order._id
-    .toString()
-    .slice(-8)
-    .toUpperCase()} has been successfully recorded.`,
-  type: "RETURN_REFUNDED",
-  relatedOrder: order._id,
-});
+    if (!refundedOrder) {
+      return res.status(400).json({
+        success: false,
+        message: "This return has already been processed or is no longer eligible for a refund.",
+      });
+    }
+
+    const orderReference = refundedOrder._id
+      .toString()
+      .slice(-8)
+      .toUpperCase();
+
+    // Record refund activity.
+    try {
+      await logActivity({
+        action: "RETURN_REFUNDED",
+        message: `Demo refund of ₹${refundAmount} recorded for order #${orderReference}`,
+        relatedUser: refundedOrder.user,
+        relatedOrder: refundedOrder._id,
+        metadata: {
+          returnStatus: "Refunded",
+          paymentStatus: "Refunded",
+          refundAmount,
+        },
+      });
+    } catch (activityError) {
+      console.error("Refund activity logging failed:", activityError);
+    }
+
+    // Notify customer about the demo refund.
+    try {
+      await createCustomerNotification({
+        recipient: refundedOrder.user,
+        title: "Refund Processed",
+        message: `Your demo refund of ₹${refundAmount} for order #${orderReference} has been successfully recorded.`,
+        type: "RETURN_REFUNDED",
+        relatedOrder: refundedOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Refund notification failed:", notificationError);
+    }
+
+    // Notify admins about the demo refund.
+    try {
+      await createAdminNotification({
+        title: "Return Refund Processed",
+        message: `Demo refund of ₹${refundAmount} recorded for order #${orderReference}.`,
+        type: "RETURN_REFUNDED",
+        relatedOrder: refundedOrder._id,
+      });
+    } catch (notificationError) {
+      console.error("Admin refund notification failed:", notificationError);
+    }
 
     return res.status(200).json({
       success: true,
       message: "Demo refund recorded successfully.",
       refundAmount,
-      order,
+      order: refundedOrder,
     });
   } catch (error) {
     console.error("Process return refund error:", error);

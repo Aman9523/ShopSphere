@@ -21,8 +21,11 @@ export const getAllCustomers = async (req, res) => {
       role: "user",
     };
 
-    if (keyword.trim()) {
-      const escapedKeyword = keyword.trim().replace(
+    const searchKeyword =
+      typeof keyword === "string" ? keyword.trim() : "";
+
+    if (searchKeyword) {
+      const escapedKeyword = searchKeyword.replace(
         /[.*+?^${}()|[\]\\]/g,
         "\\$&"
       );

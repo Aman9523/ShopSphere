@@ -4,8 +4,8 @@ import mongoose from "mongoose";
 const activitySchema = new mongoose.Schema(
   {
     action: {
-    type: String,
-    enum: [
+      type: String,
+      enum: [
         "USER_REGISTERED",
         "ORDER_PLACED",
         "ORDER_STATUS_UPDATED",
@@ -14,13 +14,15 @@ const activitySchema = new mongoose.Schema(
         "RETURN_APPROVED",
         "RETURN_REJECTED",
         "RETURN_REFUNDED",
-    ],
-    required: true,
-},
+      ],
+      required: true,
+    },
     message: {
       type: String,
-      required: true,
+      required: [true, "Activity message is required"],
       trim: true,
+      minlength: 2,
+      maxlength: 1000,
     },
 
     relatedUser: {
@@ -44,6 +46,7 @@ const activitySchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+activitySchema.index({ createdAt: -1 });
 
 const Activity = mongoose.model("Activity", activitySchema);
 

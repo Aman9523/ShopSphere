@@ -3569,3 +3569,36 @@
     transition: none !important;
   }
 }
+
+/* =========================================
+   SALES CHART - MOBILE MONTH LABEL FIX
+========================================= */
+
+@media (max-width: 600px) {
+  .sales-chart {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 15px 8px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sales-chart-column {
+    flex: 0 0 42px;
+    min-width: 42px;
+    flex-shrink: 0;
+  }
+
+  .sales-chart-column > span {
+    font-size: 11px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .sales-chart-bar {
+    width: 70%;
+  }
+}

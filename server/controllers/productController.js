@@ -1,4 +1,4 @@
-
+import mongoose from "mongoose";
 import Product from "../models/Product.js";
 import Order from "../models/Order.js";
 // @desc Get all products with search, filtering and sorting
@@ -6,117 +6,140 @@ import Order from "../models/Order.js";
 // @access Public
 
 export const getProducts = async (req, res) => {
-  try {
-    const {
-      keyword,
-      category,
-      minPrice,
-      maxPrice,
-      sort = "newest",
-    } = req.query;
+    try {
+        const {
+            keyword,
+            category,
+            minPrice,
+            maxPrice,
+            sort = "newest",
+        } = req.query;
 
-    // Pagination settings
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(
-      50,
-      Math.max(1, parseInt(req.query.limit, 10) || 8)
-    );
+        const searchKeyword =
+            typeof keyword === "string" ? keyword.trim() : "";
 
-    const skip = (page - 1) * limit;
+        const searchCategory =
+            typeof category === "string" ? category.trim() : "";
 
-    // Build filter
-    const filter = {};
+        // Pagination settings
+        // Pagination settings
+        const page = req.query.page === undefined
+            ? 1
+            : Number(req.query.page);
 
-    if (keyword?.trim()) {
-      const escapedKeyword = keyword.trim().replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
+        const limit = req.query.limit === undefined
+            ? 8
+            : Number(req.query.limit);
 
-      filter.name = {
-        $regex: escapedKeyword,
-        $options: "i",
-      };
+        // Validate pagination
+        if (
+            !Number.isInteger(page) ||
+            page < 1 ||
+            !Number.isInteger(limit) ||
+            limit < 1 ||
+            limit > 50
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination. Page must be at least 1 and limit must be between 1 and 50.",
+            });
+        }
+
+        const skip = (page - 1) * limit;
+
+        // Build filter
+        const filter = {};
+
+        if (searchKeyword) {
+            const escapedKeyword = searchKeyword.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            filter.name = {
+                $regex: escapedKeyword,
+                $options: "i",
+            };
+        }
+
+        if (searchCategory) {
+            const escapedCategory = searchCategory.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            filter.category = {
+                $regex: `^${escapedCategory}$`,
+                $options: "i",
+            };
+        }
+
+        // Validate price filters
+        const minimum = minPrice === undefined ? undefined : Number(minPrice);
+        const maximum = maxPrice === undefined ? undefined : Number(maxPrice);
+
+        if (
+            (minimum !== undefined &&
+                (!Number.isFinite(minimum) || minimum < 0)) ||
+            (maximum !== undefined &&
+                (!Number.isFinite(maximum) || maximum < 0)) ||
+            (minimum !== undefined &&
+                maximum !== undefined &&
+                minimum > maximum)
+        ) {
+            return res.status(400).json({
+                message: "Invalid price range",
+            });
+        }
+
+        if (minimum !== undefined || maximum !== undefined) {
+            filter.price = {};
+
+            if (minimum !== undefined) {
+                filter.price.$gte = minimum;
+            }
+
+            if (maximum !== undefined) {
+                filter.price.$lte = maximum;
+            }
+        }
+
+
+        // Sorting options
+        const sortOptions = {
+            newest: { createdAt: -1, _id: -1 },
+            priceLow: { price: 1, _id: 1 },
+            priceHigh: { price: -1, _id: 1 },
+            name: { name: 1, _id: 1 },
+        };
+
+        const sortOption = sortOptions[sort] || sortOptions.newest;
+
+        // Get total matching products
+        const totalProducts = await Product.countDocuments(filter);
+
+        // Fetch only the products for the current page
+        const products = await Product.find(filter)
+            .sort(sortOption)
+            .skip(skip)
+            .limit(limit);
+
+        const totalPages = Math.ceil(totalProducts / limit);
+
+        return res.status(200).json({
+            success: true,
+            count: products.length,
+            totalProducts,
+            currentPage: page,
+            totalPages,
+            products,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to fetch products",
+        });
     }
-
-    if (category?.trim()) {
-      const escapedCategory = category.trim().replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
-
-      filter.category = {
-        $regex: `^${escapedCategory}$`,
-        $options: "i",
-      };
-    }
-
-    // Validate price filters
-    const minimum = minPrice === undefined ? undefined : Number(minPrice);
-    const maximum = maxPrice === undefined ? undefined : Number(maxPrice);
-
-    if (
-      (minimum !== undefined &&
-        (!Number.isFinite(minimum) || minimum < 0)) ||
-      (maximum !== undefined &&
-        (!Number.isFinite(maximum) || maximum < 0)) ||
-      (minimum !== undefined &&
-        maximum !== undefined &&
-        minimum > maximum)
-    ) {
-      return res.status(400).json({
-        message: "Invalid price range",
-      });
-    }
-
-    if (minimum !== undefined || maximum !== undefined) {
-      filter.price = {};
-
-      if (minimum !== undefined) {
-        filter.price.$gte = minimum;
-      }
-
-      if (maximum !== undefined) {
-        filter.price.$lte = maximum;
-      }
-    }
-
-    
-// Sorting options
-const sortOptions = {
-  newest: { createdAt: -1, _id: -1 },
-  priceLow: { price: 1, _id: 1 },
-  priceHigh: { price: -1, _id: 1 },
-  name: { name: 1, _id: 1 },
-};
-
-const sortOption = sortOptions[sort] || sortOptions.newest;
-
-    // Get total matching products
-    const totalProducts = await Product.countDocuments(filter);
-
-    // Fetch only the products for the current page
-    const products = await Product.find(filter)
-      .sort(sortOption)
-      .skip(skip)
-      .limit(limit);
-
-    const totalPages = Math.ceil(totalProducts / limit);
-
-    return res.status(200).json({
-      success: true,
-      count: products.length,
-      totalProducts,
-      currentPage: page,
-      totalPages,
-      products,
-    });
-
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message || "Failed to fetch products",
-    });
-  }
 };
 
 // @desc Get single product
@@ -124,6 +147,12 @@ const sortOption = sortOptions[sort] || sortOptions.newest;
 // @access Public
 export const getProductById = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID",
+            });
+        }
         const product = await Product.findById(req.params.id);
 
         if (!product) {
@@ -197,10 +226,14 @@ export const createProduct = async (req, res) => {
             });
         }
 
-        if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+        if (
+            !Number.isSafeInteger(parsedStock) ||
+            parsedStock < 0 ||
+            parsedStock > 1000000
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Stock must be a non-negative whole number",
+                message: "Stock must be a whole number between 0 and 1000000",
             });
         }
 
@@ -247,6 +280,12 @@ export const createProduct = async (req, res) => {
 // @access Admin
 export const updateProduct = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID",
+            });
+        }
         const allowedFields = [
             "name",
             "description",
@@ -292,16 +331,19 @@ export const updateProduct = async (req, res) => {
         if (updates.stock !== undefined) {
             const parsedStock = Number(updates.stock);
 
-            if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+            if (
+                !Number.isSafeInteger(parsedStock) ||
+                parsedStock < 0 ||
+                parsedStock > 1000000
+            ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Stock must be a non-negative whole number",
+                    message: "Stock must be a whole number between 0 and 1000000",
                 });
             }
 
             updates.stock = parsedStock;
         }
-
         const product = await Product.findByIdAndUpdate(
             req.params.id,
             updates,
@@ -328,7 +370,7 @@ export const updateProduct = async (req, res) => {
 
         const status =
             error.name === "CastError" ||
-            error.name === "ValidationError"
+                error.name === "ValidationError"
                 ? 400
                 : 500;
 
@@ -347,6 +389,12 @@ export const updateProduct = async (req, res) => {
 // @access Admin
 export const deleteProduct = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID",
+            });
+        }
         const product = await Product.findById(req.params.id);
 
         if (!product) {

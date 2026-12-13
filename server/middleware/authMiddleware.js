@@ -55,9 +55,20 @@ export const protect = async (req, res, next) => {
     next();
 
   } catch (error) {
-    return res.status(401).json({
+    if (error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError" ||
+        error.name === "CastError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    }
+
+    console.error("Authentication middleware error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Invalid or expired token",
+      message: "Authentication service error",
     });
   }
 };

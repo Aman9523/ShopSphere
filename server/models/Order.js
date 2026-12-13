@@ -9,45 +9,58 @@ const orderSchema = new mongoose.Schema(
             required: [true, "User is required"],
         },
 
-        orderItems: [
-            {
-                product: {
-                    type: mongoose.Schema.Types.ObjectId,
-                    ref: "Product",
-                    required: [true, "Product is required"],
-                },
+        orderItems: {
+            type: [
+                {
+                    product: {
+                        type: mongoose.Schema.Types.ObjectId,
+                        ref: "Product",
+                        required: [true, "Product is required"],
+                    },
 
-                name: {
-                    type: String,
-                    required: [true, "Product name is required"],
-                    trim: true,
-                    maxlength: 150,
-                },
+                    name: {
+                        type: String,
+                        required: [true, "Product name is required"],
+                        trim: true,
+                        maxlength: 150,
+                    },
 
-                image: {
-                    type: String,
-                    required: [true, "Product image is required"],
-                    trim: true,
-                },
+                    image: {
+                        type: String,
+                        required: [true, "Product image is required"],
+                        trim: true,
+                    },
 
-                price: {
-                    type: Number,
-                    required: [true, "Product price is required"],
-                    min: [0, "Price cannot be negative"],
-                    max: [10000000, "Price is too high"],
-                },
+                    price: {
+                        type: Number,
+                        required: [true, "Product price is required"],
+                        min: [0, "Price cannot be negative"],
+                        max: [10000000, "Price is too high"],
+                        validate: {
+                            validator: Number.isFinite,
+                            message: "Price must be a valid number",
+                        },
+                    },
 
-                quantity: {
-                    type: Number,
-                    required: [true, "Quantity is required"],
-                    min: [1, "Quantity must be at least 1"],
-                    validate: {
-                        validator: Number.isInteger,
-                        message: "Quantity must be a whole number",
+                    quantity: {
+                        type: Number,
+                        required: [true, "Quantity is required"],
+                        min: [1, "Quantity must be at least 1"],
+                        max: [100, "Quantity cannot exceed 100"],
+                        validate: {
+                            validator: Number.isInteger,
+                            message: "Quantity must be a whole number",
+                        },
                     },
                 },
+            ],
+            validate: {
+                validator: function (items) {
+                    return Array.isArray(items) && items.length > 0;
+                },
+                message: "An order must contain at least one product",
             },
-        ],
+        },
 
         shippingAddress: {
             fullName: {
@@ -63,6 +76,8 @@ const orderSchema = new mongoose.Schema(
                 required: [true, "Email is required"],
                 trim: true,
                 lowercase: true,
+                minlength: [5, "Email is too short"],
+                maxlength: [254, "Email is too long"],
                 match: [
                     /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                     "Please enter a valid email",
@@ -120,7 +135,7 @@ const orderSchema = new mongoose.Schema(
 
         paymentStatus: {
             type: String,
-            enum: ["Pending", "Paid", "Failed"],
+            enum: ["Pending", "Paid", "Failed", "Refunded"],
             default: "Pending",
         },
 
@@ -155,6 +170,7 @@ const orderSchema = new mongoose.Schema(
                 default: null,
             },
         },
+
         returnDetails: {
             status: {
                 type: String,
@@ -174,12 +190,14 @@ const orderSchema = new mongoose.Schema(
                 maxlength: 500,
                 default: "",
             },
+
             adminNote: {
                 type: String,
                 trim: true,
                 maxlength: 500,
                 default: "",
             },
+
             requestedAt: {
                 type: Date,
                 default: null,
@@ -198,9 +216,15 @@ const orderSchema = new mongoose.Schema(
             refundAmount: {
                 type: Number,
                 default: 0,
-                min: 0,
+                min: [0, "Refund amount cannot be negative"],
+                max: [100000000, "Refund amount is too high"],
+                validate: {
+                    validator: Number.isFinite,
+                    message: "Refund amount must be a valid number",
+                },
             },
         },
+
         processingAt: {
             type: Date,
             default: null,
@@ -225,17 +249,25 @@ const orderSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+
         totalPrice: {
             type: Number,
             required: [true, "Total price is required"],
             min: [0, "Total price cannot be negative"],
             max: [100000000, "Total price is too high"],
+            validate: {
+                validator: Number.isFinite,
+                message: "Total price must be a valid number",
+            },
         },
     },
     {
         timestamps: true,
     }
 );
+
+// Index for retrieving a customer's orders by creation date
+orderSchema.index({ user: 1, createdAt: -1 });
 
 const Order = mongoose.model("Order", orderSchema);
 

@@ -653,3 +653,30 @@
         top: 38px;
     }
 }
+
+/* Customer email - mobile readability */
+.customer-profile-info p {
+    overflow-wrap: normal;
+    word-break: normal;
+    min-width: 0;
+}
+
+.customer-profile-info p svg {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .customer-profile-card {
+        gap: 12px;
+    }
+
+    .customer-profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .customer-profile-info p {
+        font-size: 13px;
+        overflow-wrap: break-word;
+    }
+}

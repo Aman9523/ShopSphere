@@ -11,14 +11,18 @@ const notificationSchema = new mongoose.Schema(
 
     title: {
       type: String,
-      required: true,
+      required: [true, "Notification title is required"],
       trim: true,
+      minlength: 2,
+      maxlength: 100,
     },
 
     message: {
       type: String,
-      required: true,
+      required: [true, "Notification message is required"],
       trim: true,
+      minlength: 2,
+      maxlength: 1000,
     },
 
     type: {
@@ -51,6 +55,10 @@ const notificationSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+notificationSchema.index({ recipient: 1, createdAt: -1 });
+
+notificationSchema.index({ recipient: 1, isRead: 1 });
 
 const Notification = mongoose.model(
   "Notification",
