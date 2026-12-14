@@ -105,7 +105,15 @@ export const registerUser = async (req, res) => {
   } catch (error) {
     console.error("Registration error:", error);
 
-    res.status(500).json({
+    // Handle duplicate email errors
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
+
+    return res.status(500).json({
       message: "Registration failed. Please try again.",
     });
   }
