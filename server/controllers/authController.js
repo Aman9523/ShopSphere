@@ -105,11 +105,22 @@ export const registerUser = async (req, res) => {
   } catch (error) {
     console.error("Registration error:", error);
 
-    // Handle duplicate email errors
+    // Handle duplicate email
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
         message: "User already exists",
+      });
+    }
+
+    // Handle Mongoose validation errors
+    if (error.name === "ValidationError") {
+      const validationMessage = Object.values(error.errors)
+        .map((item) => item.message)[0];
+
+      return res.status(400).json({
+        success: false,
+        message: validationMessage || "Invalid registration details.",
       });
     }
 
