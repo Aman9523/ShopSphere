@@ -15,13 +15,34 @@ export const getProducts = async (req, res) => {
             sort = "newest",
         } = req.query;
 
+        if (
+            (keyword !== undefined && typeof keyword !== "string") ||
+            (category !== undefined && typeof category !== "string")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid search parameters.",
+            });
+        }
         const searchKeyword =
             typeof keyword === "string" ? keyword.trim() : "";
 
         const searchCategory =
             typeof category === "string" ? category.trim() : "";
 
-        // Pagination settings
+        // ADD THE NEW VALIDATION HERE
+        if (
+            (req.query.page !== undefined && typeof req.query.page !== "string") ||
+            (req.query.limit !== undefined && typeof req.query.limit !== "string") ||
+            (minPrice !== undefined && typeof minPrice !== "string") ||
+            (maxPrice !== undefined && typeof maxPrice !== "string")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination or price parameters.",
+            });
+        }
+
         // Pagination settings
         const page = req.query.page === undefined
             ? 1
@@ -33,15 +54,16 @@ export const getProducts = async (req, res) => {
 
         // Validate pagination
         if (
-            !Number.isInteger(page) ||
+            !Number.isSafeInteger(page) ||
             page < 1 ||
-            !Number.isInteger(limit) ||
+            page > 100000 ||
+            !Number.isSafeInteger(limit) ||
             limit < 1 ||
             limit > 50
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid pagination. Page must be at least 1 and limit must be between 1 and 50.",
+                message: "Invalid pagination. Page must be between 1 and 100000 and limit must be between 1 and 50.",
             });
         }
 
@@ -74,7 +96,26 @@ export const getProducts = async (req, res) => {
             };
         }
 
+        if (
+            typeof sort !== "string" ||
+            !["newest", "priceLow", "priceHigh", "name"].includes(sort)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid sorting option.",
+            });
+        }
         // Validate price filters
+        if (
+            (minPrice !== undefined && minPrice.trim() === "") ||
+            (maxPrice !== undefined && maxPrice.trim() === "")
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Price filters cannot be empty.",
+            });
+        }
+
         const minimum = minPrice === undefined ? undefined : Number(minPrice);
         const maximum = maxPrice === undefined ? undefined : Number(maxPrice);
 
@@ -88,7 +129,8 @@ export const getProducts = async (req, res) => {
                 minimum > maximum)
         ) {
             return res.status(400).json({
-                message: "Invalid price range",
+                success: false,
+                message: "Invalid price range.",
             });
         }
 
@@ -116,13 +158,13 @@ export const getProducts = async (req, res) => {
         const sortOption = sortOptions[sort] || sortOptions.newest;
 
         // Get total matching products
-        const totalProducts = await Product.countDocuments(filter);
+        const totalProducts = await Product.countDocuments(filter).maxTimeMS(10000);
 
-        // Fetch only the products for the current page
         const products = await Product.find(filter)
             .sort(sortOption)
             .skip(skip)
-            .limit(limit);
+            .limit(limit)
+            .maxTimeMS(10000);
 
         const totalPages = Math.ceil(totalProducts / limit);
 
@@ -153,7 +195,8 @@ export const getProductById = async (req, res) => {
                 message: "Invalid product ID",
             });
         }
-        const product = await Product.findById(req.params.id);
+        const product = await Product.findById(req.params.id)
+            .maxTimeMS(10000);
 
         if (!product) {
             return res.status(404).json({
@@ -186,6 +229,16 @@ export const getProductById = async (req, res) => {
 // @access Admin
 export const createProduct = async (req, res) => {
     try {
+        if (
+            !req.body ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request body.",
+            });
+        }
         const {
             name,
             description,
@@ -211,9 +264,23 @@ export const createProduct = async (req, res) => {
                 message: "Please provide all required product fields",
             });
         }
+        if (
+            (typeof price !== "number" &&
+                (typeof price !== "string" || price.trim() === "")) ||
+            (stock !== undefined &&
+                typeof stock !== "number" &&
+                (typeof stock !== "string" || stock.trim() === ""))
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid price or stock value.",
+            });
+        }
 
         const parsedPrice = Number(price);
         const parsedStock = stock === undefined ? 0 : Number(stock);
+
+
 
         if (
             !Number.isFinite(parsedPrice) ||
@@ -280,6 +347,16 @@ export const createProduct = async (req, res) => {
 // @access Admin
 export const updateProduct = async (req, res) => {
     try {
+        if (
+            !req.body ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request body.",
+            });
+        }
         if (!mongoose.isValidObjectId(req.params.id)) {
             return res.status(400).json({
                 success: false,
@@ -310,8 +387,67 @@ export const updateProduct = async (req, res) => {
                 message: "No valid fields provided for update",
             });
         }
+        const stringFields = [
+            "name",
+            "description",
+            "category",
+            "image",
+        ];
 
+        for (const field of stringFields) {
+            if (
+                updates[field] !== undefined &&
+                (typeof updates[field] !== "string" ||
+                    !updates[field].trim())
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Invalid ${field} value.`,
+                });
+            }
+
+            if (updates[field] !== undefined) {
+                updates[field] = updates[field].trim();
+            }
+        }
+        if (updates.rating !== undefined) {
+            if (
+                typeof updates.rating !== "number" &&
+                (typeof updates.rating !== "string" ||
+                    updates.rating.trim() === "")
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid rating value.",
+                });
+            }
+
+            const parsedRating = Number(updates.rating);
+
+            if (
+                !Number.isFinite(parsedRating) ||
+                parsedRating < 0 ||
+                parsedRating > 5
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Rating must be between 0 and 5.",
+                });
+            }
+
+            updates.rating = parsedRating;
+        }
         if (updates.price !== undefined) {
+            if (
+                typeof updates.price !== "number" &&
+                (typeof updates.price !== "string" ||
+                    updates.price.trim() === "")
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid price value.",
+                });
+            }
             const parsedPrice = Number(updates.price);
 
             if (
@@ -329,6 +465,19 @@ export const updateProduct = async (req, res) => {
         }
 
         if (updates.stock !== undefined) {
+
+            // Validate stock data type BEFORE converting to number
+            if (
+                typeof updates.stock !== "number" &&
+                (typeof updates.stock !== "string" ||
+                    updates.stock.trim() === "")
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid stock value.",
+                });
+            }
+
             const parsedStock = Number(updates.stock);
 
             if (
@@ -434,7 +583,8 @@ export const getLowStockProducts = async (req, res) => {
             stock: { $lte: 5 },
         })
             .select("name image stock category")
-            .sort({ stock: 1, name: 1 });
+            .sort({ stock: 1, name: 1 })
+            .limit(100);
 
         return res.status(200).json({
             success: true,
@@ -496,7 +646,7 @@ export const getProductPerformance = async (req, res) => {
                     totalRevenue: -1,
                 },
             },
-        ]);
+        ]).option({ maxTimeMS: 10000 });
 
         // Best-performing products by revenue
         const bestPerformingProducts = productPerformance.slice(0, 5);
@@ -569,7 +719,7 @@ export const getProductPerformance = async (req, res) => {
                     totalRevenue: -1,
                 },
             },
-        ]);
+        ]).option({ maxTimeMS: 10000 });
 
         // Monthly product sales trends for the last 12 months
         const now = new Date();
@@ -616,7 +766,7 @@ export const getProductPerformance = async (req, res) => {
                     "_id.month": 1,
                 },
             },
-        ]);
+        ]).option({ maxTimeMS: 10000 });
 
         const monthlySalesTrends = [];
 
@@ -712,7 +862,7 @@ export const getInventoryAnalytics = async (req, res) => {
                     },
                 },
             },
-        ]);
+        ]).option({ maxTimeMS: 10000 });
 
         const summary = inventorySummary[0] || {
             totalProducts: 0,
@@ -741,21 +891,23 @@ export const getInventoryAnalytics = async (req, res) => {
                     inventoryValue: -1,
                 },
             },
-        ]);
+        ]).option({ maxTimeMS: 10000 });
 
         // Products that are out of stock
         const outOfStockProducts = await Product.find({
             stock: { $lte: 0 },
         })
             .select("name image price stock category")
-            .sort({ name: 1 });
+            .sort({ name: 1 })
+            .limit(100);
 
         // Products with low stock (1 to 5 units)
         const lowStockProductList = await Product.find({
             stock: { $gt: 0, $lte: 5 },
         })
             .select("name image price stock category")
-            .sort({ stock: 1, name: 1 });
+            .sort({ stock: 1, name: 1 })
+            .limit(100);
 
         return res.status(200).json({
             success: true,

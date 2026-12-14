@@ -56,9 +56,13 @@ const orderSchema = new mongoose.Schema(
             ],
             validate: {
                 validator: function (items) {
-                    return Array.isArray(items) && items.length > 0;
+                    return (
+                        Array.isArray(items) &&
+                        items.length >= 1 &&
+                        items.length <= 50
+                    );
                 },
-                message: "An order must contain at least one product",
+                message: "An order must contain between 1 and 50 products",
             },
         },
 

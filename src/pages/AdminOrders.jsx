@@ -20,13 +20,25 @@ function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalOrders, setTotalOrders] = useState(0);
   const [searchParams] = useSearchParams();
   const highlightedOrderId = searchParams.get("orderId");
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (page = currentPage) => {
     try {
-      const response = await API.get("/orders");
+      setLoading(true);
+      setError("");
+
+      const response = await API.get(
+        `/orders?page=${page}&limit=10`
+      );
+
       setOrders(response.data.orders || []);
+      setCurrentPage(response.data.currentPage || page);
+      setTotalPages(response.data.totalPages || 1);
+      setTotalOrders(response.data.totalOrders || 0);
     } catch (err) {
       setError(
         err.response?.data?.message || "Failed to fetch orders."
@@ -173,7 +185,7 @@ function AdminOrders() {
         <div className="orders-count-card">
           <Package size={25} />
           <div>
-            <strong>{orders.length}</strong>
+            <strong>{totalOrders}</strong>
             <span>Total Orders</span>
           </div>
         </div>
@@ -402,6 +414,30 @@ function AdminOrders() {
 
         </div>
       )}
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="admin-orders-pagination">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => fetchOrders(currentPage - 1)}
+          >
+            Previous
+          </button>
+
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => fetchOrders(currentPage + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+
     </div>
   );
 }

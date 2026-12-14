@@ -42,7 +42,20 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, "Product image is required"],
       trim: true,
-      maxlength: 2048,
+      maxlength: [2048, "Image URL is too long"],
+      validate: {
+        validator: function (value) {
+          try {
+            const url = new URL(value);
+            return (
+              ["http:", "https:"].includes(url.protocol)
+            );
+          } catch {
+            return false;
+          }
+        },
+        message: "Please provide a valid HTTP or HTTPS image URL",
+      },
     },
 
     stock: {
@@ -51,7 +64,8 @@ const productSchema = new mongoose.Schema(
       min: 0,
       max: 1000000,
       validate: {
-        validator: Number.isSafeInteger,
+        validator: (value) =>
+          Number.isFinite(value) && Number.isSafeInteger(value),
         message: "Stock must be a safe whole number",
       },
     },

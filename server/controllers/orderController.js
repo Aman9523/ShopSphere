@@ -15,6 +15,16 @@ export const createOrder = async (req, res) => {
     let createdOrder;
 
     await session.withTransaction(async () => {
+      if (
+        !req.body ||
+        typeof req.body !== "object" ||
+        Array.isArray(req.body)
+      ) {
+        const error = new Error("Invalid request body");
+        error.statusCode = 400;
+        throw error;
+      }
+
       const {
         orderItems,
         shippingAddress,
@@ -68,7 +78,12 @@ export const createOrder = async (req, res) => {
         }
       }
 
-
+      const sanitizedShippingAddress = Object.fromEntries(
+        requiredAddressFields.map((field) => [
+          field,
+          shippingAddress[field].trim(),
+        ])
+      );
       const allowedPaymentMethods = [
         "Cash on Delivery",
         "Demo Online Payment",
@@ -193,7 +208,7 @@ export const createOrder = async (req, res) => {
           {
             user: req.user._id,
             orderItems: verifiedItems,
-            shippingAddress,
+            shippingAddress: sanitizedShippingAddress,
             paymentMethod: selectedPaymentMethod,
 
             // Expected delivery: 5 days after order placement
@@ -309,8 +324,18 @@ export const cancelMyOrder = async (req, res) => {
 
   try {
     session = await mongoose.startSession();
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        message: "Invalid request body",
+      });
+    }
+
     const reason =
-      typeof req.body?.reason === "string"
+      typeof req.body.reason === "string"
         ? req.body.reason.trim()
         : "";
 
@@ -437,15 +462,42 @@ export const cancelMyOrder = async (req, res) => {
   }
 };
 
-// Get all orders (Admin)
 export const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find({})
-      .populate("user", "name email")
-      .sort({ createdAt: -1 });
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
 
-    res.status(200).json({
+    if (
+      !Number.isSafeInteger(page) ||
+      !Number.isSafeInteger(limit) ||
+      page < 1 ||
+      limit < 1 ||
+      limit > 50
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid pagination parameters.",
+      });
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [orders, totalOrders] = await Promise.all([
+      Order.find({})
+        .populate("user", "name email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+
+      Order.countDocuments({}),
+    ]);
+
+    return res.status(200).json({
+      success: true,
       orders,
+      currentPage: page,
+      totalPages: Math.ceil(totalOrders / limit),
+      totalOrders,
     });
   } catch (error) {
     console.error("Get all orders error:", error);
@@ -470,8 +522,18 @@ export const updateOrderStatus = async (req, res) => {
 
   try {
     session = await mongoose.startSession();
-    const { orderStatus } = req.body;
 
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        message: "Invalid request body",
+      });
+    }
+
+    const { orderStatus } = req.body;
     const allowedStatuses = [
       "Pending",
       "Processing",
@@ -702,6 +764,17 @@ export const deleteOrder = async (req, res) => {
         throw error;
       }
 
+      if (
+        order.paymentStatus === "Refunded" ||
+        ["Shipped", "Delivered"].includes(order.orderStatus)
+      ) {
+        const error = new Error(
+          "Refunded, shipped, or delivered orders cannot be deleted."
+        );
+        error.statusCode = 400;
+        throw error;
+      }
+
       // Restore stock if it has not already been restored.
       // Delivered and shipped orders are not returned to inventory.
       const shouldRestoreStock =
@@ -784,7 +857,7 @@ export const getDashboardStats = async (req, res) => {
             totalRevenue: { $sum: "$totalPrice" },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       Order.find()
         .populate("user", "name email")
@@ -892,8 +965,7 @@ export const getSalesAnalytics = async (req, res) => {
           _id: 1,
         },
       },
-    ]);
-
+    ]).option({ maxTimeMS: 10000 });
     // Prepare chart data
     const analytics = [];
 
@@ -1055,7 +1127,7 @@ export const getTopSellingProducts = async (req, res) => {
       {
         $limit: 5,
       },
-    ]);
+    ]).option({ maxTimeMS: 10000 });
 
     return res.status(200).json({
       success: true,
@@ -1086,6 +1158,16 @@ export const updatePaymentStatus = async (req, res) => {
     });
   }
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        message: "Invalid request body",
+      });
+    }
+
     const { paymentStatus } = req.body;
 
     const allowedStatuses = ["Pending", "Paid", "Failed"];
@@ -1121,6 +1203,11 @@ export const updatePaymentStatus = async (req, res) => {
       });
     }
 
+    if (order.paymentStatus === "Refunded") {
+      return res.status(400).json({
+        message: "Refunded orders cannot have their payment status changed.",
+      });
+    }
     const previousPaymentStatus = order.paymentStatus;
 
     // Prevent changing an already paid order to another status
@@ -1215,8 +1302,7 @@ export const getOrderStatusAnalytics = async (req, res) => {
           count: { $sum: 1 },
         },
       },
-    ]);
-
+    ]).option({ maxTimeMS: 10000 });
     const analytics = statuses.map((status) => {
       const result = results.find(
         (item) => item._id === status
@@ -1265,7 +1351,7 @@ export const getPaymentAnalytics = async (req, res) => {
             amount: { $sum: "$totalPrice" },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Group payments by payment method
       Order.aggregate([
@@ -1290,7 +1376,7 @@ export const getPaymentAnalytics = async (req, res) => {
             },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
     ]);
 
     const getStatusData = (status) =>
@@ -1301,7 +1387,7 @@ export const getPaymentAnalytics = async (req, res) => {
     const failedData = getStatusData("Failed");
 
     const paymentMethods = [
-      "Cash on Delivery",
+      "COD",
       "Demo Online Payment",
     ];
 
@@ -1381,7 +1467,7 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
             totalOrders: { $sum: 1 },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Average time from shipment to delivery
       Order.aggregate([
@@ -1403,14 +1489,14 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
             },
           },
         },
-        {
+               {
           $group: {
             _id: null,
             averageDays: { $avg: "$duration" },
             totalOrders: { $sum: 1 },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Orders awaiting shipment
       Order.countDocuments({
@@ -1451,7 +1537,7 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
             },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Monthly order fulfillment trends
       Order.aggregate([
@@ -1490,7 +1576,7 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
         {
           $sort: { _id: 1 },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
     ]);
 
     const performance = deliveryPerformance[0] || {
@@ -1593,7 +1679,7 @@ export const getOrderCancellationAnalytics = async (req, res) => {
             count: { $sum: 1 },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Cancellation reasons
       Order.aggregate([
@@ -1616,7 +1702,7 @@ export const getOrderCancellationAnalytics = async (req, res) => {
         {
           $sort: { count: -1 },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       // Monthly cancellation trends
       Order.aggregate([
@@ -1643,7 +1729,7 @@ export const getOrderCancellationAnalytics = async (req, res) => {
         {
           $sort: { _id: 1 },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
     ]);
 
     const cancellationRate =
@@ -1726,7 +1812,7 @@ export const getReturnRefundAnalytics = async (req, res) => {
             count: { $sum: 1 },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       Order.aggregate([
         {
@@ -1743,7 +1829,7 @@ export const getReturnRefundAnalytics = async (req, res) => {
             totalRefundedOrders: { $sum: 1 },
           },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       Order.aggregate([
         {
@@ -1772,7 +1858,7 @@ export const getReturnRefundAnalytics = async (req, res) => {
         {
           $sort: { count: -1 },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
 
       Order.aggregate([
         {
@@ -1797,7 +1883,7 @@ export const getReturnRefundAnalytics = async (req, res) => {
         {
           $sort: { _id: 1 },
         },
-      ]),
+      ]).option({ maxTimeMS: 10000 }),
     ]);
 
     const getStatusCount = (status) =>
@@ -1868,6 +1954,17 @@ export const requestReturn = async (req, res) => {
     });
   }
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid request body.",
+      });
+    }
+
     const { reason } = req.body;
 
     if (typeof reason !== "string" || !reason.trim()) {
@@ -2056,6 +2153,17 @@ export const updateReturnRequest = async (req, res) => {
     });
   }
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid request body.",
+      });
+    }
+
     const { status, adminNote } = req.body;
 
     if (!["Approved", "Rejected"].includes(status)) {
@@ -2208,6 +2316,16 @@ export const processReturnRefund = async (req, res) => {
     });
   }
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid request body",
+      });
+    }
     const order = await Order.findById(req.params.id);
 
     if (!order) {
