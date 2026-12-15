@@ -2333,16 +2333,6 @@ export const processReturnRefund = async (req, res) => {
     });
   }
   try {
-    if (
-      !req.body ||
-      typeof req.body !== "object" ||
-      Array.isArray(req.body)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid request body",
-      });
-    }
     const order = await Order.findById(req.params.id);
 
     if (!order) {
