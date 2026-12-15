@@ -1,16 +1,25 @@
+
 import mongoose from "mongoose";
 import Activity from "../models/Activity.js";
 import User from "../models/User.js";
+
 // @desc Get recent admin activities
 // @route GET /api/activities/admin
 // @access Admin
 export const getAdminActivities = async (req, res) => {
   try {
     const activities = await Activity.find()
-      .populate("relatedUser", "name email")
-      .populate("relatedOrder", "totalPrice orderStatus paymentStatus")
+      .populate({
+        path: "relatedUser",
+        select: "name email",
+      })
+      .populate({
+        path: "relatedOrder",
+        select: "totalPrice orderStatus paymentStatus",
+      })
       .sort({ createdAt: -1 })
-      .limit(20);
+      .limit(20)
+      .lean();
 
     return res.status(200).json({
       success: true,
@@ -18,7 +27,7 @@ export const getAdminActivities = async (req, res) => {
       activities,
     });
   } catch (error) {
-    console.error("Get admin activities error:", error);
+    console.error("Get admin activities error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -26,7 +35,6 @@ export const getAdminActivities = async (req, res) => {
     });
   }
 };
-
 
 // @desc Get activities for a specific customer
 // @route GET /api/activities/customer/:id
@@ -45,7 +53,9 @@ export const getCustomerActivities = async (req, res) => {
     const customer = await User.findOne({
       _id: id,
       role: "user",
-    }).select("_id");
+    })
+      .select("_id")
+      .lean();
 
     if (!customer) {
       return res.status(404).json({
@@ -57,10 +67,17 @@ export const getCustomerActivities = async (req, res) => {
     const activities = await Activity.find({
       relatedUser: customer._id,
     })
-      .populate("relatedUser", "name email")
-      .populate("relatedOrder", "totalPrice orderStatus paymentStatus")
+      .populate({
+        path: "relatedUser",
+        select: "name email",
+      })
+      .populate({
+        path: "relatedOrder",
+        select: "totalPrice orderStatus paymentStatus",
+      })
       .sort({ createdAt: -1 })
-      .limit(50);
+      .limit(50)
+      .lean();
 
     return res.status(200).json({
       success: true,
@@ -68,7 +85,7 @@ export const getCustomerActivities = async (req, res) => {
       activities,
     });
   } catch (error) {
-    console.error("Get customer activities error:", error);
+    console.error("Get customer activities error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -76,8 +93,3 @@ export const getCustomerActivities = async (req, res) => {
     });
   }
 };
-// ```
-
-// This endpoint will retrieve up to 50 activities for the selected customer, newest first.
-
-// **Do these two changes and reply `done`.** Next, we'll connect the endpoint to your activity routes.

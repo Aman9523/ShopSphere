@@ -13,16 +13,16 @@ const notificationSchema = new mongoose.Schema(
       type: String,
       required: [true, "Notification title is required"],
       trim: true,
-      minlength: 2,
-      maxlength: 100,
+      minlength: [2, "Notification title must contain at least 2 characters"],
+      maxlength: [100, "Notification title cannot exceed 100 characters"],
     },
 
     message: {
       type: String,
       required: [true, "Notification message is required"],
       trim: true,
-      minlength: 2,
-      maxlength: 1000,
+      minlength: [2, "Notification message must contain at least 2 characters"],
+      maxlength: [1000, "Notification message cannot exceed 1000 characters"],
     },
 
     type: {
@@ -56,8 +56,8 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
+// Efficient notification queries
 notificationSchema.index({ recipient: 1, createdAt: -1 });
-
 notificationSchema.index({ recipient: 1, isRead: 1 });
 
 const Notification = mongoose.model(

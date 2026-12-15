@@ -15,14 +15,15 @@ const activitySchema = new mongoose.Schema(
         "RETURN_REJECTED",
         "RETURN_REFUNDED",
       ],
-      required: true,
+      required: [true, "Activity action is required"],
     },
+
     message: {
       type: String,
       required: [true, "Activity message is required"],
       trim: true,
-      minlength: 2,
-      maxlength: 1000,
+      minlength: [2, "Activity message must contain at least 2 characters"],
+      maxlength: [1000, "Activity message cannot exceed 1000 characters"],
     },
 
     relatedUser: {
@@ -46,6 +47,7 @@ const activitySchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
 activitySchema.index({ createdAt: -1 });
 
 const Activity = mongoose.model("Activity", activitySchema);

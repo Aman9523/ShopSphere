@@ -24,6 +24,15 @@ export const getProducts = async (req, res) => {
                 message: "Invalid search parameters.",
             });
         }
+        if (
+            (keyword !== undefined && keyword.length > 100) ||
+            (category !== undefined && category.length > 100)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Search parameters cannot exceed 100 characters.",
+            });
+        }
         const searchKeyword =
             typeof keyword === "string" ? keyword.trim() : "";
 
@@ -164,7 +173,8 @@ export const getProducts = async (req, res) => {
             .sort(sortOption)
             .skip(skip)
             .limit(limit)
-            .maxTimeMS(10000);
+            .maxTimeMS(10000)
+            .lean();
 
         const totalPages = Math.ceil(totalProducts / limit);
 
@@ -178,8 +188,11 @@ export const getProducts = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Get products error:", error.message);
+
         return res.status(500).json({
-            message: "Failed to fetch products",
+            success: false,
+            message: "Failed to fetch products.",
         });
     }
 };
@@ -196,7 +209,8 @@ export const getProductById = async (req, res) => {
             });
         }
         const product = await Product.findById(req.params.id)
-            .maxTimeMS(10000);
+            .maxTimeMS(10000)
+            .lean();
 
         if (!product) {
             return res.status(404).json({

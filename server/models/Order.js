@@ -22,13 +22,29 @@ const orderSchema = new mongoose.Schema(
                         type: String,
                         required: [true, "Product name is required"],
                         trim: true,
-                        maxlength: 150,
+                        minlength: [2, "Product name must contain at least 2 characters"],
+                        maxlength: [150, "Product name cannot exceed 150 characters"],
                     },
 
                     image: {
                         type: String,
                         required: [true, "Product image is required"],
                         trim: true,
+                        maxlength: [2048, "Product image URL is too long"],
+                        validate: {
+                            validator: function (value) {
+                                try {
+                                    const url = new URL(value);
+                                    return (
+                                        ["http:", "https:"].includes(url.protocol) &&
+                                        Boolean(url.hostname)
+                                    );
+                                } catch {
+                                    return false;
+                                }
+                            },
+                            message: "Please provide a valid HTTP or HTTPS image URL",
+                        },
                     },
 
                     price: {
@@ -71,10 +87,9 @@ const orderSchema = new mongoose.Schema(
                 type: String,
                 required: [true, "Full name is required"],
                 trim: true,
-                minlength: 2,
-                maxlength: 100,
+                minlength: [2, "Full name must contain at least 2 characters"],
+                maxlength: [100, "Full name cannot exceed 100 characters"],
             },
-
             email: {
                 type: String,
                 required: [true, "Email is required"],
@@ -223,8 +238,10 @@ const orderSchema = new mongoose.Schema(
                 min: [0, "Refund amount cannot be negative"],
                 max: [100000000, "Refund amount is too high"],
                 validate: {
-                    validator: Number.isFinite,
-                    message: "Refund amount must be a valid number",
+                    validator: (value) =>
+                        Number.isFinite(value) &&
+                        Math.abs(value * 100 - Math.round(value * 100)) < 0.000001,
+                    message: "Refund amount cannot have more than 2 decimal places",
                 },
             },
         },

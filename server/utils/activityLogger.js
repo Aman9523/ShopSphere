@@ -9,12 +9,19 @@ const logActivity = async ({
   metadata = {},
 }) => {
   try {
+    const safeMetadata =
+      metadata &&
+      typeof metadata === "object" &&
+      !Array.isArray(metadata)
+        ? metadata
+        : {};
+
     await Activity.create({
       action,
       message,
       relatedUser,
       relatedOrder,
-      metadata,
+      metadata: safeMetadata,
     });
   } catch (error) {
     // Activity logging should not interrupt the main operation.

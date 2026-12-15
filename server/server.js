@@ -130,12 +130,12 @@ io.on("connection", (socket) => {
 });
 
 
+// Global API rate limiting
+app.use("/api", apiLimiter);
+
 // Request body size limits
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-
-// Global API rate limiting
-app.use("/api", apiLimiter);
 
 // API Routes
 app.use("/api/auth", authRoutes);

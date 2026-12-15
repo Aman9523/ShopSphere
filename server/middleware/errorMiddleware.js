@@ -2,17 +2,26 @@
 export const notFound = (req, res, next) => {
   res.status(404).json({
     success: false,
-    message: `Route not found: ${req.originalUrl}`,
+    message: "Route not found",
   });
 };
 
 
 
 export const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
   console.error("Server Error:", err);
 
-  const statusCode =
-  err.statusCode || err.status || 500;
+  const requestedStatus = Number(err.statusCode || err.status);
+
+const statusCode =
+  Number.isInteger(requestedStatus) &&
+  requestedStatus >= 400 &&
+  requestedStatus <= 599
+    ? requestedStatus
+    : 500;
 
   const isInvalidJson =
     err instanceof SyntaxError &&

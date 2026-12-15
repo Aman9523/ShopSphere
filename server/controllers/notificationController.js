@@ -1,4 +1,4 @@
-
+import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
 
 // Get all notifications for the logged-in admin
@@ -51,13 +51,19 @@ export const getUnreadNotificationCount = async (req, res) => {
 // Mark one notification as read
 export const markNotificationAsRead = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid notification ID",
+      });
+    }
     const notification = await Notification.findOneAndUpdate(
       {
         _id: req.params.id,
         recipient: req.user._id,
       },
       {
-        isRead: true,
+        $set: { isRead: true },
       },
       {
         new: true,

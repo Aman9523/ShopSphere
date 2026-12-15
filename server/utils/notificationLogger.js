@@ -10,9 +10,10 @@ const createAdminNotification = async ({
   relatedOrder = null,
 }) => {
   try {
-    // Find all admin users
-    const admins = await User.find({ role: "admin" }).select("_id");
-
+    const admins = await User.find({
+      role: "admin",
+      isActive: { $ne: false },
+    }).select("_id");
     if (admins.length === 0) return;
 
     // Create a notification for each admin

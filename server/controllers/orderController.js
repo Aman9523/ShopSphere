@@ -92,6 +92,16 @@ export const createOrder = async (req, res) => {
       const selectedPaymentMethod =
         paymentMethod || "Cash on Delivery";
 
+      if (
+        process.env.NODE_ENV === "production" &&
+        selectedPaymentMethod === "Demo Online Payment"
+      ) {
+        const error = new Error(
+          "Demo payments are disabled in production."
+        );
+        error.statusCode = 403;
+        throw error;
+      }
       if (!allowedPaymentMethods.includes(selectedPaymentMethod)) {
         const error = new Error("Invalid payment method");
         error.statusCode = 400;
@@ -125,11 +135,25 @@ export const createOrder = async (req, res) => {
         }
       }
 
-      // Check for duplicate products
-      const productIds = orderItems.map((item) => String(item.product));
+      // Validate and normalize product IDs
+      const productIds = orderItems.map((item) => {
+        if (
+          typeof item.product !== "string" ||
+          !mongoose.isValidObjectId(item.product)
+        ) {
+          const error = new Error("Invalid product ID");
+          error.statusCode = 400;
+          throw error;
+        }
 
+        return new mongoose.Types.ObjectId(item.product).toString();
+      });
+
+      // Check for duplicate products
       if (new Set(productIds).size !== productIds.length) {
-        const error = new Error("Duplicate products are not allowed in an order");
+        const error = new Error(
+          "Duplicate products are not allowed in an order"
+        );
         error.statusCode = 400;
         throw error;
       }
@@ -138,13 +162,7 @@ export const createOrder = async (req, res) => {
       let totalPrice = 0;
 
       for (const item of orderItems) {
-        if (!mongoose.isValidObjectId(item.product)) {
-          const error = new Error("Invalid product ID");
-          error.statusCode = 400;
-          throw error;
-        }
         const product = await Product.findById(item.product).session(session);
-
         if (!product) {
           const error = new Error("Product not found");
           error.statusCode = 404;
@@ -464,9 +482,8 @@ export const cancelMyOrder = async (req, res) => {
 
 export const getAllOrders = async (req, res) => {
   try {
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
-
+    const page = req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
     if (
       !Number.isSafeInteger(page) ||
       !Number.isSafeInteger(limit) ||
@@ -1489,7 +1506,7 @@ export const getOrderFulfillmentAnalytics = async (req, res) => {
             },
           },
         },
-               {
+        {
           $group: {
             _id: null,
             averageDays: { $avg: "$duration" },

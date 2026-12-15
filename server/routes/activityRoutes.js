@@ -2,26 +2,26 @@
 import express from "express";
 
 import {
-    getAdminActivities,
-    getCustomerActivities,
+  getAdminActivities,
+  getCustomerActivities,
 } from "../controllers/activityController.js";
 
 import {
-    protect,
-    adminOnly,
+  protect,
+  adminOnly,
 } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Get recent admin activities
+// Get recent activities (admin only)
 router.get("/admin", protect, adminOnly, getAdminActivities);
 
-// Get activities for a specific customer
+// Get activities for a specific customer (admin only)
 router.get(
-    "/customer/:id",
-    protect,
-    adminOnly,
-    getCustomerActivities
+  "/customer/:id",
+  protect,
+  adminOnly,
+  getCustomerActivities
 );
 
 export default router;

@@ -7,16 +7,16 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, "Product name is required"],
       trim: true,
-      minlength: 2,
-      maxlength: 150,
+      minlength: [2, "Product name must contain at least 2 characters"],
+      maxlength: [150, "Product name cannot exceed 150 characters"],
     },
 
     description: {
       type: String,
       required: [true, "Product description is required"],
       trim: true,
-      minlength: 5,
-      maxlength: 2000,
+      minlength: [5, "Product description must contain at least 5 characters"],
+      maxlength: [2000, "Product description cannot exceed 2000 characters"],
     },
 
     price: {
@@ -34,8 +34,8 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: [true, "Product category is required"],
       trim: true,
-      minlength: 2,
-      maxlength: 100,
+      minlength: [2, "Category must contain at least 2 characters"],
+      maxlength: [100, "Category cannot exceed 100 characters"],
     },
 
     image: {
@@ -47,8 +47,10 @@ const productSchema = new mongoose.Schema(
         validator: function (value) {
           try {
             const url = new URL(value);
+
             return (
-              ["http:", "https:"].includes(url.protocol)
+              ["http:", "https:"].includes(url.protocol) &&
+              Boolean(url.hostname)
             );
           } catch {
             return false;
